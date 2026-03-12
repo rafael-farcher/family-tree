@@ -24,6 +24,16 @@ export class HorseService {
     return this.http.get<Horse[]>(baseUri);
   }
 
+  /**
+   * Get a single horse by its ID.
+   *
+   * @param id the horse ID
+   * @return an Observable for the requested horse
+   */
+  getById(id: number): Observable<Horse> {
+    return this.http.get<Horse>(`${baseUri}/${id}`);
+  }
+
 
   /**
    * Create a new horse in the system.

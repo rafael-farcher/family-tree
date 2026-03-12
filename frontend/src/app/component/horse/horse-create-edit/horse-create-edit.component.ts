@@ -28,6 +28,7 @@ export enum HorseCreateEditMode {
 export class HorseCreateEditComponent implements OnInit {
   mode: HorseCreateEditMode = HorseCreateEditMode.create;
   horse: Horse = {
+    id: undefined,
     name: '',
     description: '',
     dateOfBirth: '',
@@ -49,6 +50,8 @@ export class HorseCreateEditComponent implements OnInit {
     switch (this.mode) {
       case HorseCreateEditMode.create:
         return 'Create New Horse';
+      case HorseCreateEditMode.edit:
+        return 'Edit Horse';
       default:
         return '?';
     }
@@ -58,6 +61,8 @@ export class HorseCreateEditComponent implements OnInit {
     switch (this.mode) {
       case HorseCreateEditMode.create:
         return 'Create';
+      case HorseCreateEditMode.edit:
+        return 'Save Changes';
       default:
         return '?';
     }
@@ -72,6 +77,8 @@ export class HorseCreateEditComponent implements OnInit {
     switch (this.mode) {
       case HorseCreateEditMode.create:
         return 'created';
+      case HorseCreateEditMode.edit:
+        return 'updated';
       default:
         return '?';
     }
@@ -82,8 +89,12 @@ export class HorseCreateEditComponent implements OnInit {
     : this.ownerService.searchByName(input, 5);
 
   ngOnInit(): void {
-    this.route.data.subscribe(data => {
-      this.mode = data.mode;
+    this.mode = this.route.snapshot.data['mode'] ?? HorseCreateEditMode.create;
+    this.route.params.subscribe(params => {
+      this.horse.id = params['id'] ? Number(params['id']) : undefined;
+      if (this.mode === HorseCreateEditMode.edit && typeof this.horse.id !== 'undefined') {
+        this.loadHorseForEdit(this.horse.id);
+      }
     });
   }
 
@@ -138,6 +149,22 @@ export class HorseCreateEditComponent implements OnInit {
     } else {
       this.horse.image = undefined;
     }
+  }
+
+  private loadHorseForEdit(id: number): void {
+    this.service.getById(id).subscribe({
+      next: horse => {
+        this.horse = {
+          ...horse,
+          image: undefined,
+        };
+      },
+      error: error => {
+        console.error('Error loading horse for edit', error);
+        this.notification.error('Could not load horse for editing.', 'Loading Failed');
+        this.router.navigate(['/horses']);
+      }
+    });
   }
 
 }
