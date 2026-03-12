@@ -14,6 +14,7 @@ export interface Horse {
   dateOfBirth: string; // See above comment for why this is a string
   sex: Sex;
   owner?: Owner;
+  image?: File;
 }
 
 export interface HorseSearch {
@@ -27,6 +28,7 @@ export interface HorseCreate {
   dateOfBirth: string;
   sex: Sex;
   ownerId?: number;
+  image?: File;
 }
 
 export function convertFromHorseToCreate(horse: Horse): HorseCreate {
@@ -36,6 +38,7 @@ export function convertFromHorseToCreate(horse: Horse): HorseCreate {
     dateOfBirth: horse.dateOfBirth,
     sex: horse.sex,
     ownerId: horse.owner?.id,
+    image: horse.image,
   };
 }
 

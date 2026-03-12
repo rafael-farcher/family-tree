@@ -1,14 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { FormsModule, NgForm, NgModel } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { Observable, of } from 'rxjs';
-import { AutocompleteComponent } from 'src/app/component/autocomplete/autocomplete.component';
-import { Horse, convertFromHorseToCreate } from 'src/app/dto/horse';
-import { Owner } from 'src/app/dto/owner';
-import { Sex } from 'src/app/dto/sex';
-import { HorseService } from 'src/app/service/horse.service';
-import { OwnerService } from 'src/app/service/owner.service';
+import {Component, OnInit} from '@angular/core';
+import {FormsModule, NgForm, NgModel} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
+import {ToastrService} from 'ngx-toastr';
+import {Observable, of} from 'rxjs';
+import {AutocompleteComponent} from 'src/app/component/autocomplete/autocomplete.component';
+import {Horse, convertFromHorseToCreate} from 'src/app/dto/horse';
+import {Owner} from 'src/app/dto/owner';
+import {Sex} from 'src/app/dto/sex';
+import {HorseService} from 'src/app/service/horse.service';
+import {OwnerService} from 'src/app/service/owner.service';
 
 export enum HorseCreateEditMode {
   create,
@@ -22,17 +22,17 @@ export enum HorseCreateEditMode {
     FormsModule,
     AutocompleteComponent,
     FormsModule
-],
+  ],
   styleUrls: ['./horse-create-edit.component.scss']
 })
 export class HorseCreateEditComponent implements OnInit {
-
   mode: HorseCreateEditMode = HorseCreateEditMode.create;
   horse: Horse = {
     name: '',
     description: '',
     dateOfBirth: '',
     sex: Sex.female,
+    image: undefined,
   };
 
 
@@ -127,6 +127,16 @@ export class HorseCreateEditComponent implements OnInit {
           // TODO show an error message to the user. Include and sensibly present the info from the backend!
         }
       });
+    }
+  }
+
+  public onFileSelected(event: Event) {
+    let files = (event.target as HTMLInputElement).files;
+
+    if (files && files.length > 0) {
+      this.horse.image = files[0];
+    } else {
+      this.horse.image = undefined;
     }
   }
 

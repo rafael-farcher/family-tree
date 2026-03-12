@@ -71,6 +71,14 @@ public class HorseServiceImpl implements HorseService {
   ) throws ValidationException, ConflictException {
     LOG.trace("create({})", horse);
     validator.validateForCreate(horse);
+    if (horse.ownerId() != null) {
+      try {
+        ownerService.getById(horse.ownerId());
+      } catch (NotFoundException e) {
+        throw new ConflictException("Creating horse failed because referenced owner does not exist",
+            Collections.singletonList("Owner with ID %d does not exist".formatted(horse.ownerId())));
+      }
+    }
     var newHorse = dao.create(
         horse
     );

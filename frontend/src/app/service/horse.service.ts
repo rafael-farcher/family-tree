@@ -33,9 +33,27 @@ export class HorseService {
    */
   create(horse: HorseCreate
   ): Observable<Horse> {
+    const formData = new FormData();
+
+    formData.append("name", horse.name);
+    formData.append("dateOfBirth", horse.dateOfBirth);
+    formData.append("sex", horse.sex);
+
+    if (horse.description) {
+      formData.append("description", horse.description);
+    }
+
+    if (horse.ownerId) {
+      formData.append("ownerId", horse.ownerId.toString());
+    }
+
+    if (horse.image) {
+      formData.append("image", horse.image);
+    }
+
     return this.http.post<Horse>(
       baseUri,
-      horse
+      formData
     );
   }
 

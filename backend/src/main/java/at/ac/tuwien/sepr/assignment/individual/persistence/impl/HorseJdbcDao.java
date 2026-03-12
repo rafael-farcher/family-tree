@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.persistence.HorseDao;
 import at.ac.tuwien.sepr.assignment.individual.type.Sex;
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -41,7 +42,9 @@ public class HorseJdbcDao implements HorseDao {
        description,
        date_of_birth,
        sex,
-      owner_id
+       owner_id,
+       image,
+       image_content_type
       """
       + """  
           )
@@ -50,9 +53,9 @@ public class HorseJdbcDao implements HorseDao {
           :description,
           :date_of_birth,
           :sex,
-          """
-      + """
-          :owner_id)
+          :owner_id,
+          :image,
+          :image_content_type)
           """;
 
 
@@ -98,6 +101,17 @@ public class HorseJdbcDao implements HorseDao {
     LOG.trace("create({})", horse);
 
     GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
+    byte[] image = null;
+    String imageContentType = null;
+
+    if (horse.image() != null && !horse.image().isEmpty()) {
+      try {
+        image = horse.image().getBytes();
+      } catch (IOException e) {
+        throw new FatalException("Could not read uploaded horse image", e);
+      }
+      imageContentType = horse.image().getContentType();
+    }
 
     int created = jdbcClient
         .sql(SQL_INSERT)
@@ -106,6 +120,8 @@ public class HorseJdbcDao implements HorseDao {
         .param("date_of_birth", horse.dateOfBirth())
         .param("sex", horse.sex().toString())
         .param("owner_id", horse.ownerId())
+        .param("image", image)
+        .param("image_content_type", imageContentType)
         .update(keyHolder);
 
     if (created != 1) {
