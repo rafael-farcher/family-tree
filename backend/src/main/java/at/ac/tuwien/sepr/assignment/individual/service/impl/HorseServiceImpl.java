@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.service.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
@@ -95,6 +96,12 @@ public class HorseServiceImpl implements HorseService {
     return mapper.entityToDetailDto(
         horse,
         ownerMapForSingleId(horse.ownerId()));
+  }
+
+  @Override
+  public HorseImageDto getImageById(long id) throws NotFoundException {
+    LOG.trace("getImageById({})", id);
+    return mapper.entityToImageDto(dao.getImageById(id));
   }
 
 

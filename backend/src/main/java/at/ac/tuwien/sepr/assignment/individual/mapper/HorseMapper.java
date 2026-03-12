@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.mapper;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class HorseMapper {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  private static final String HORSE_IMAGE_PATH_TEMPLATE = "/horses/%d/image";
 
 
   /**
@@ -65,8 +67,26 @@ public class HorseMapper {
         horse.description(),
         horse.dateOfBirth(),
         horse.sex(),
-        getOwner(horse, owners)
+        getOwner(horse, owners),
+        imageUrl(horse)
     );
+  }
+
+  /**
+   * Converts a {@link Horse} entity containing image data into a {@link HorseImageDto}.
+   *
+   * @param horse the horse entity to convert
+   * @return the converted {@link HorseImageDto}
+   */
+  public HorseImageDto entityToImageDto(Horse horse) {
+    LOG.trace("entityToImageDto({})", horse);
+    if (horse == null) {
+      return null;
+    }
+    return new HorseImageDto(
+        horse.id(),
+        horse.image(),
+        horse.imageContentType());
   }
 
   private OwnerDto getOwner(Horse horse, Map<Long, OwnerDto> owners) {
@@ -79,6 +99,12 @@ public class HorseMapper {
       owner = owners.get(ownerId);
     }
     return owner;
+  }
+
+  private String imageUrl(Horse horse) {
+    return horse.imageContentType() == null
+        ? null
+        : HORSE_IMAGE_PATH_TEMPLATE.formatted(horse.id());
   }
 
 }

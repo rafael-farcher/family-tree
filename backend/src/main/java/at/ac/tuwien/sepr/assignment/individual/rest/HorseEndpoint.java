@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.rest;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -70,6 +72,28 @@ public class HorseEndpoint {
     } catch (NotFoundException e) {
       HttpStatus status = HttpStatus.NOT_FOUND;
       logClientError(status, "Horse to get details of not found", e);
+      throw new ResponseStatusException(status, e.getMessage(), e);
+    }
+  }
+
+  /**
+   * Retrieves the image of a horse by its ID.
+   *
+   * @param id the unique identifier of the horse
+   * @return the image data of the requested horse
+   * @throws ResponseStatusException if the horse or image is not found
+   */
+  @GetMapping("{id}/image")
+  public ResponseEntity<byte[]> getImageById(@PathVariable("id") long id) {
+    LOG.info("GET " + BASE_PATH + "/{}/image", id);
+    try {
+      HorseImageDto image = service.getImageById(id);
+      return ResponseEntity.ok()
+          .contentType(MediaType.parseMediaType(image.contentType()))
+          .body(image.image());
+    } catch (NotFoundException e) {
+      HttpStatus status = HttpStatus.NOT_FOUND;
+      logClientError(status, "Horse image to get not found", e);
       throw new ResponseStatusException(status, e.getMessage(), e);
     }
   }

@@ -36,4 +36,14 @@ public interface HorseDao {
    * @throws NotFoundException if the Horse with the given ID does not exist in the persistent data store
    */
   Horse getById(long id) throws NotFoundException;
+
+  /**
+   * Get the image data of a horse by its ID from the persistent data store.
+   *
+   * @param id the ID of the horse whose image to get
+   * @return the image data of the horse
+   * @throws NotFoundException if the Horse with the given ID does not exist
+   *                           or if no image is stored for that horse
+   */
+  Horse getImageById(long id) throws NotFoundException;
 }

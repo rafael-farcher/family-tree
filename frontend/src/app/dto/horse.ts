@@ -15,6 +15,7 @@ export interface Horse {
   sex: Sex;
   owner?: Owner;
   image?: File;
+  imageUrl?: string;
 }
 
 export interface HorseSearch {
@@ -41,4 +42,3 @@ export function convertFromHorseToCreate(horse: Horse): HorseCreate {
     image: horse.image,
   };
 }
-

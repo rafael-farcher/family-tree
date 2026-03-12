@@ -28,12 +28,15 @@ public class HorseJdbcDao implements HorseDao {
   private static final String TABLE_NAME = "horse";
 
   private static final String SQL_SELECT_ALL =
-      "SELECT * FROM " + TABLE_NAME;
+      "SELECT id, name, description, date_of_birth, sex, owner_id FROM " + TABLE_NAME;
 
   private static final String SQL_SELECT_BY_ID =
-      "SELECT * FROM " + TABLE_NAME
+      "SELECT id, name, description, date_of_birth, sex, owner_id, image_content_type FROM " + TABLE_NAME
               + " WHERE ID = :id";
 
+  private static final String SQL_SELECT_IMAGE_BY_ID =
+      "SELECT id, image, image_content_type FROM " + TABLE_NAME
+          + " WHERE ID = :id";
 
   // Note: The weird formatting below is related to how we generate the template. You can remove the literal concatenations.
   private static final String SQL_INSERT =
@@ -71,7 +74,7 @@ public class HorseJdbcDao implements HorseDao {
     LOG.trace("getAll()");
     return jdbcClient
         .sql(SQL_SELECT_ALL)
-        .query(this::mapRow)
+        .query(this::mapRowWithoutImage)
         .list();
   }
 
@@ -81,7 +84,7 @@ public class HorseJdbcDao implements HorseDao {
     List<Horse> horses = jdbcClient
         .sql(SQL_SELECT_BY_ID)
         .param("id", id)
-        .query(this::mapRow)
+        .query(this::mapRowWithoutImageWithMetadata)
         .list();
 
     if (horses.isEmpty()) {
@@ -141,7 +144,32 @@ public class HorseJdbcDao implements HorseDao {
         horse.description(),
         horse.dateOfBirth(),
         horse.sex(),
-        horse.ownerId());
+        horse.ownerId(),
+        image,
+        imageContentType);
+  }
+
+  @Override
+  public Horse getImageById(long id) throws NotFoundException {
+    LOG.trace("getImageById({})", id);
+    List<Horse> images = jdbcClient
+        .sql(SQL_SELECT_IMAGE_BY_ID)
+        .param("id", id)
+        .query(this::mapImageRow)
+        .list();
+
+    if (images.isEmpty()) {
+      throw new NotFoundException("No horse with ID %d found".formatted(id));
+    }
+    if (images.size() > 1) {
+      throw new FatalException("Too many horses with ID %d found".formatted(id));
+    }
+
+    Horse horse = images.getFirst();
+    if (horse.image() == null || horse.imageContentType() == null) {
+      throw new NotFoundException("No image for horse with ID %d found".formatted(id));
+    }
+    return horse;
   }
 
 
@@ -152,6 +180,44 @@ public class HorseJdbcDao implements HorseDao {
         result.getString("description"),
         result.getDate("date_of_birth").toLocalDate(),
         Sex.valueOf(result.getString("sex")),
-        result.getObject("owner_id", Long.class));
+        result.getObject("owner_id", Long.class),
+        result.getBytes("image"),
+        result.getString("image_content_type"));
+  }
+
+  private Horse mapRowWithoutImage(ResultSet result, int rownum) throws SQLException {
+    return new Horse(
+        result.getLong("id"),
+        result.getString("name"),
+        result.getString("description"),
+        result.getDate("date_of_birth").toLocalDate(),
+        Sex.valueOf(result.getString("sex")),
+        result.getObject("owner_id", Long.class),
+        null,
+        null);
+  }
+
+  private Horse mapRowWithoutImageWithMetadata(ResultSet result, int rownum) throws SQLException {
+    return new Horse(
+        result.getLong("id"),
+        result.getString("name"),
+        result.getString("description"),
+        result.getDate("date_of_birth").toLocalDate(),
+        Sex.valueOf(result.getString("sex")),
+        result.getObject("owner_id", Long.class),
+        null,
+        result.getString("image_content_type"));
+  }
+
+  private Horse mapImageRow(ResultSet result, int rownum) throws SQLException {
+    return new Horse(
+        result.getLong("id"),
+        null,
+        null,
+        null,
+        null,
+        null,
+        result.getBytes("image"),
+        result.getString("image_content_type"));
   }
 }
