@@ -3,12 +3,16 @@ package at.ac.tuwien.sepr.assignment.individual.service.impl;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
+import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
+import at.ac.tuwien.sepr.assignment.individual.persistence.OwnerDao;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,6 +21,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class HorseValidator {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  private final OwnerDao ownerDao;
+
+  @Autowired
+  public HorseValidator(OwnerDao ownerDao) {
+    this.ownerDao = ownerDao;
+  }
 
 
   /**
@@ -41,6 +51,8 @@ public class HorseValidator {
       }
     }
 
+    validateReferencedOwner(horse.ownerId());
+
     // TODO this is not complete…
 
     if (!validationErrors.isEmpty()) {
@@ -54,8 +66,9 @@ public class HorseValidator {
    *
    * @param horse the {@link HorsePatchDto} to validate
    * @throws ValidationException if validation fails
+   * @throws ConflictException if validation fails because the referenced owner does not exist
    */
-  public void validateForPatch(HorsePatchDto horse) throws ValidationException {
+  public void validateForPatch(HorsePatchDto horse) throws ValidationException, ConflictException {
     LOG.trace("validateForPatch({})", horse);
     List<String> validationErrors = new ArrayList<>();
 
@@ -85,6 +98,23 @@ public class HorseValidator {
 
     if (!validationErrors.isEmpty()) {
       throw new ValidationException("Validation of horse for patch failed", validationErrors);
+    }
+
+    validateReferencedOwner(horse.ownerId());
+  }
+
+  private void validateReferencedOwner(Long ownerId) throws ConflictException {
+    LOG.trace("validateReferencedOwner({})", ownerId);
+    if (ownerId == null) {
+      return;
+    }
+    try {
+      ownerDao.getById(ownerId);
+    } catch (NotFoundException e) {
+      throw new ConflictException(
+          "Validation failed because referenced owner does not exist",
+          Collections.singletonList("Owner with ID %d does not exist".formatted(ownerId))
+      );
     }
   }
 
