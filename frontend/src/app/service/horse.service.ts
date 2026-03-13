@@ -98,4 +98,14 @@ export class HorseService {
       formData
     );
   }
+
+  /**
+   * Delete a horse by its ID.
+   *
+   * @param id the horse ID
+   * @return an Observable that completes when the horse was deleted
+   */
+  deleteById(id: number): Observable<void> {
+    return this.http.delete<void>(`${baseUri}/${id}`);
+  }
 }

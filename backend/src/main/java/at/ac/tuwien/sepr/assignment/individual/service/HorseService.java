@@ -56,6 +56,14 @@ public interface HorseService {
   HorseImageDto getImageById(long id) throws NotFoundException;
 
   /**
+   * Deletes the horse with the given ID.
+   *
+   * @param id the ID of the horse to delete
+   * @throws NotFoundException if the horse with the given ID does not exist
+   */
+  void deleteById(long id) throws NotFoundException;
+
+  /**
    * Patches the horse with the given ID using the supplied data.
    *
    * @param id the ID of the horse to patch

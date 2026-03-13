@@ -49,6 +49,14 @@ public interface HorseDao {
   Horse getImageById(long id) throws NotFoundException;
 
   /**
+   * Delete a horse by its ID from the persistent data store.
+   *
+   * @param id the ID of the horse to delete
+   * @throws NotFoundException if the horse with the given ID does not exist
+   */
+  void deleteById(long id) throws NotFoundException;
+
+  /**
    * Patch a horse by its ID in the persistent data store.
    *
    * @param id the ID of the horse to patch

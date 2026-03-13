@@ -16,17 +16,16 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * REST controller for managing horse-related operations.
@@ -65,18 +64,12 @@ public class HorseEndpoint {
    *
    * @param id the unique identifier of the horse
    * @return the detailed information of the requested horse
-   * @throws ResponseStatusException if the horse is not found
+   * @throws NotFoundException if the horse is not found
    */
   @GetMapping("{id}")
-  public HorseDetailDto getById(@PathVariable("id") long id) {
+  public HorseDetailDto getById(@PathVariable("id") long id) throws NotFoundException {
     LOG.info("GET " + BASE_PATH + "/{}", id);
-    try {
-      return service.getById(id);
-    } catch (NotFoundException e) {
-      HttpStatus status = HttpStatus.NOT_FOUND;
-      logClientError(status, "Horse to get details of not found", e);
-      throw new ResponseStatusException(status, e.getMessage(), e);
-    }
+    return service.getById(id);
   }
 
   /**
@@ -84,21 +77,15 @@ public class HorseEndpoint {
    *
    * @param id the unique identifier of the horse
    * @return the image data of the requested horse
-   * @throws ResponseStatusException if the horse or image is not found
+   * @throws NotFoundException if the horse or image is not found
    */
   @GetMapping("{id}/image")
-  public ResponseEntity<byte[]> getImageById(@PathVariable("id") long id) {
+  public ResponseEntity<byte[]> getImageById(@PathVariable("id") long id) throws NotFoundException {
     LOG.info("GET " + BASE_PATH + "/{}/image", id);
-    try {
-      HorseImageDto image = service.getImageById(id);
-      return ResponseEntity.ok()
-          .contentType(MediaType.parseMediaType(image.contentType()))
-          .body(image.image());
-    } catch (NotFoundException e) {
-      HttpStatus status = HttpStatus.NOT_FOUND;
-      logClientError(status, "Horse image to get not found", e);
-      throw new ResponseStatusException(status, e.getMessage(), e);
-    }
+    HorseImageDto image = service.getImageById(id);
+    return ResponseEntity.ok()
+        .contentType(MediaType.parseMediaType(image.contentType()))
+        .body(image.image());
   }
 
   /**
@@ -121,6 +108,18 @@ public class HorseEndpoint {
   }
 
   /**
+   * Deletes a horse entry from the system.
+   *
+   * @param id the unique identifier of the horse to delete
+   */
+  @DeleteMapping("{id}")
+  public ResponseEntity<Void> deleteById(@PathVariable("id") long id) throws NotFoundException {
+    LOG.info("DELETE " + BASE_PATH + "/{}", id);
+    service.deleteById(id);
+    return ResponseEntity.noContent().build();
+  }
+
+  /**
    * Patch a horse entry in the system.
    *
    * @param id the unique identifier of the horse to patch
@@ -133,30 +132,13 @@ public class HorseEndpoint {
   public HorseDetailDto patch(
           @PathVariable("id") long id,
           @ModelAttribute HorsePatchDto toPatch
-  ) throws ValidationException, ConflictException {
+  ) throws ValidationException, ConflictException, NotFoundException {
     LOG.info("PATCH " + BASE_PATH + "/{}", id);
     LOG.debug("Request body: {}", toPatch);
-    try {
-      return service.patch(
-          id,
-          toPatch
-      );
-    } catch (NotFoundException e) {
-      HttpStatus status = HttpStatus.NOT_FOUND;
-      logClientError(status, "Horse to patch not found", e);
-      throw new ResponseStatusException(status, e.getMessage(), e);
-    }
-  }
-
-  /**
-   * Logs client-side errors with relevant details.
-   *
-   * @param status  the HTTP status code of the error
-   * @param message a brief message describing the error
-   * @param e       the exception that occurred
-   */
-  private void logClientError(HttpStatus status, String message, Exception e) {
-    LOG.warn("{} {}: {}: {}", status.value(), message, e.getClass().getSimpleName(), e.getMessage());
+    return service.patch(
+        id,
+        toPatch
+    );
   }
 
 }

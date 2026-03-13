@@ -39,6 +39,9 @@ public class HorseJdbcDao implements HorseDao {
       "SELECT id, image, image_content_type FROM " + TABLE_NAME
           + " WHERE ID = :id";
 
+  private static final String SQL_DELETE_BY_ID =
+      "DELETE FROM " + TABLE_NAME + " WHERE id = :id";
+
   // Note: The weird formatting below is related to how we generate the template. You can remove the literal concatenations.
   private static final String SQL_INSERT =
       "INSERT INTO " + TABLE_NAME + """ 
@@ -205,6 +208,22 @@ public class HorseJdbcDao implements HorseDao {
       throw new NotFoundException("No image for horse with ID %d found".formatted(id));
     }
     return horse;
+  }
+
+  @Override
+  public void deleteById(long id) throws NotFoundException {
+    LOG.trace("deleteById({})", id);
+    int deleted = jdbcClient
+        .sql(SQL_DELETE_BY_ID)
+        .param("id", id)
+        .update();
+
+    if (deleted == 0) {
+      throw new NotFoundException("No horse with ID %d found".formatted(id));
+    }
+    if (deleted > 1) {
+      throw new FatalException("%d horses deleted, expected exactly 1".formatted(deleted));
+    }
   }
 
   @Override

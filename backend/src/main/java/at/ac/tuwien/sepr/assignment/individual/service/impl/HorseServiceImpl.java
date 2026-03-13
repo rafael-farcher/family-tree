@@ -106,6 +106,12 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
+  public void deleteById(long id) throws NotFoundException {
+    LOG.trace("deleteById({})", id);
+    dao.deleteById(id);
+  }
+
+  @Override
   public HorseDetailDto patch(long id, HorsePatchDto horse) throws ValidationException, ConflictException, NotFoundException {
     LOG.trace("patch({}, {})", id, horse);
     validator.validateForPatch(horse);

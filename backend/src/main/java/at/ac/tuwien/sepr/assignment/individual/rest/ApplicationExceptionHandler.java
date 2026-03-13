@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.rest;
 
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
+import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
@@ -44,6 +45,20 @@ public class ApplicationExceptionHandler {
   public ValidationErrorRestDto handleConflictException(ConflictException e) {
     LOG.warn("Terminating request processing with status 409 due to {}: {}", e.getClass().getSimpleName(), e.getMessage());
     return new ValidationErrorRestDto(e.summary(), e.errors());
+  }
+
+  /**
+   * Handles {@link NotFoundException} by returning a 404 Not Found response.
+   *
+   * @param e the not found exception
+   * @return a {@link ValidationErrorRestDto} containing the error details
+   */
+  @ExceptionHandler
+  @ResponseStatus(HttpStatus.NOT_FOUND)
+  @ResponseBody
+  public ValidationErrorRestDto handleNotFoundException(NotFoundException e) {
+    LOG.warn("Terminating request processing with status 404 due to {}: {}", e.getClass().getSimpleName(), e.getMessage());
+    return new ValidationErrorRestDto(e.getMessage(), java.util.List.of());
   }
 
 }

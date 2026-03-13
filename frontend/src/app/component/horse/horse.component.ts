@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -61,7 +62,42 @@ export class HorseComponent implements OnInit {
   }
 
 
-  deleteHorse(horse: Horse) {
-    // TODO: delete the horse
+  deleteHorse(horse: Horse | undefined) {
+    if (!horse?.id) {
+      return;
+    }
+
+    this.service.deleteById(horse.id)
+      .subscribe({
+        next: () => {
+          this.notification.success(`Horse ${horse.name} successfully deleted.`, 'Successfully Deleted');
+          this.horses = this.horses.filter(candidate => candidate.id !== horse.id);
+          this.horseForDeletion = undefined;
+        },
+        error: error => {
+          console.error('Error deleting horse', error);
+          this.notification.error(this.formatErrorMessage(error), 'Could Not Delete Horse');
+          this.horseForDeletion = undefined;
+        }
+      });
+  }
+
+  private formatErrorMessage(error: HttpErrorResponse): string {
+    if (error.status === 0) {
+      return 'Is the backend up?';
+    }
+
+    if (typeof error.error?.message === 'string') {
+      const details = Array.isArray(error.error?.errors) && error.error.errors.length > 0
+        ? ` ${error.error.errors.join(' ')}`
+        : '';
+      return `${error.error.message}${details}`;
+    }
+
+    if (typeof error.message === 'string' && error.message.length > 0) {
+      return error.message;
+    }
+
+    return 'An unexpected error occurred.';
   }
 }
