@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.assignment.individual.rest;
 
+
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
@@ -20,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -115,6 +118,34 @@ public class HorseEndpoint {
     return service.create(
         toCreate
     );
+  }
+
+  /**
+   * Patch a horse entry in the system.
+   *
+   * @param id the unique identifier of the horse to patch
+   * @param toPatch patch data for the horse
+   * @return the patched horse details
+   * @throws ValidationException if the input data is invalid
+   * @throws ConflictException if a conflict occurs while patching the horse
+   */
+  @PatchMapping(path = "{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public HorseDetailDto patch(
+          @PathVariable("id") long id,
+          @ModelAttribute HorsePatchDto toPatch
+  ) throws ValidationException, ConflictException {
+    LOG.info("PATCH " + BASE_PATH + "/{}", id);
+    LOG.debug("Request body: {}", toPatch);
+    try {
+      return service.patch(
+          id,
+          toPatch
+      );
+    } catch (NotFoundException e) {
+      HttpStatus status = HttpStatus.NOT_FOUND;
+      logClientError(status, "Horse to patch not found", e);
+      throw new ResponseStatusException(status, e.getMessage(), e);
+    }
   }
 
   /**

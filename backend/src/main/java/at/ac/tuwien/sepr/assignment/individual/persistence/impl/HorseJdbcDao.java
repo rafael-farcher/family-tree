@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
@@ -60,6 +61,40 @@ public class HorseJdbcDao implements HorseDao {
           :image,
           :image_content_type)
           """;
+
+  private static final String SQL_PATCH =
+      "UPDATE " + TABLE_NAME + " " + """
+      SET name = :name,
+          description = :description,
+          date_of_birth = :date_of_birth,
+          sex = :sex,
+          owner_id = :owner_id
+      WHERE id = :id
+      """;
+
+  private static final String SQL_PATCH_WITH_IMAGE =
+      "UPDATE " + TABLE_NAME + " " + """
+      SET name = :name,
+          description = :description,
+          date_of_birth = :date_of_birth,
+          sex = :sex,
+          owner_id = :owner_id,
+          image = :image,
+          image_content_type = :image_content_type
+      WHERE id = :id
+      """;
+
+  private static final String SQL_PATCH_REMOVE_IMAGE =
+      "UPDATE " + TABLE_NAME + " " + """
+      SET name = :name,
+          description = :description,
+          date_of_birth = :date_of_birth,
+          sex = :sex,
+          owner_id = :owner_id,
+          image = NULL,
+          image_content_type = NULL
+      WHERE id = :id
+      """;
 
 
   private final JdbcClient jdbcClient;
@@ -170,6 +205,62 @@ public class HorseJdbcDao implements HorseDao {
       throw new NotFoundException("No image for horse with ID %d found".formatted(id));
     }
     return horse;
+  }
+
+  @Override
+  public Horse patch(long id, HorsePatchDto horse) throws NotFoundException {
+    LOG.trace("patch({}, {})", id, horse);
+
+    int updated;
+    if (Boolean.TRUE.equals(horse.shouldDeleteImage())) {
+      updated = jdbcClient
+          .sql(SQL_PATCH_REMOVE_IMAGE)
+          .param("id", id)
+          .param("name", horse.name())
+          .param("description", horse.description())
+          .param("date_of_birth", horse.dateOfBirth())
+          .param("sex", horse.sex().toString())
+          .param("owner_id", horse.ownerId())
+          .update();
+    } else if (horse.image() != null && !horse.image().isEmpty()) {
+      byte[] image;
+      try {
+        image = horse.image().getBytes();
+      } catch (IOException e) {
+        throw new FatalException("Could not read uploaded horse image", e);
+      }
+
+      updated = jdbcClient
+          .sql(SQL_PATCH_WITH_IMAGE)
+          .param("id", id)
+          .param("name", horse.name())
+          .param("description", horse.description())
+          .param("date_of_birth", horse.dateOfBirth())
+          .param("sex", horse.sex().toString())
+          .param("owner_id", horse.ownerId())
+          .param("image", image)
+          .param("image_content_type", horse.image().getContentType())
+          .update();
+    } else {
+      updated = jdbcClient
+          .sql(SQL_PATCH)
+          .param("id", id)
+          .param("name", horse.name())
+          .param("description", horse.description())
+          .param("date_of_birth", horse.dateOfBirth())
+          .param("sex", horse.sex().toString())
+          .param("owner_id", horse.ownerId())
+          .update();
+    }
+
+    if (updated == 0) {
+      throw new NotFoundException("No horse with ID %d found".formatted(id));
+    }
+    if (updated > 1) {
+      throw new FatalException("%d horses updated, expected exactly 1".formatted(updated));
+    }
+
+    return getById(id);
   }
 
 

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.service.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
@@ -46,6 +47,45 @@ public class HorseValidator {
       throw new ValidationException("Validation of horse for create failed", validationErrors);
     }
 
+  }
+
+  /**
+   * Validates a horse before patching, ensuring all fields meet constraints.
+   *
+   * @param horse the {@link HorsePatchDto} to validate
+   * @throws ValidationException if validation fails
+   */
+  public void validateForPatch(HorsePatchDto horse) throws ValidationException {
+    LOG.trace("validateForPatch({})", horse);
+    List<String> validationErrors = new ArrayList<>();
+
+    if (horse.name() == null || horse.name().isBlank()) {
+      validationErrors.add("Horse name is required");
+    }
+    if (horse.dateOfBirth() == null) {
+      validationErrors.add("Horse date of birth is required");
+    }
+    if (horse.sex() == null) {
+      validationErrors.add("Horse sex is required");
+    }
+    if (horse.description() != null) {
+      if (horse.description().isBlank()) {
+        validationErrors.add("Horse description is given but blank");
+      }
+      if (horse.description().length() > 4095) {
+        validationErrors.add("Horse description too long: longer than 4095 characters");
+      }
+    }
+    if (horse.shouldDeleteImage() == null) {
+      validationErrors.add("Horse image deletion flag is required");
+    }
+    if (Boolean.TRUE.equals(horse.shouldDeleteImage()) && horse.image() != null && !horse.image().isEmpty()) {
+      validationErrors.add("Horse image cannot be uploaded and deleted in the same request");
+    }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse for patch failed", validationErrors);
+    }
   }
 
 }

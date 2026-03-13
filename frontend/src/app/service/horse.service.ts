@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Horse, HorseCreate } from '../dto/horse';
+import { Horse, HorseCreate, HorsePatch } from '../dto/horse';
 
 const baseUri = environment.backendUrl + '/horses';
 
@@ -67,4 +67,35 @@ export class HorseService {
     );
   }
 
+  /**
+   * Patch a horse in the system.
+   *
+   * @param horse the data for how the horse data is patched
+   * @return an Observable for the patched horse
+   */
+  patch(id: number, horse: HorsePatch): Observable<Horse> {
+    const formData = new FormData();
+
+    formData.append("name", horse.name);
+    formData.append("dateOfBirth", horse.dateOfBirth);
+    formData.append("sex", horse.sex);
+    formData.append("shouldDeleteImage", horse.shouldDeleteImage.toString());
+
+    if (horse.description) {
+      formData.append("description", horse.description);
+    }
+
+    if (horse.ownerId) {
+      formData.append("ownerId", horse.ownerId.toString());
+    }
+
+    if (horse.image) {
+      formData.append("image", horse.image);
+    }
+
+    return this.http.patch<Horse>(
+      `${baseUri}/${id}`,
+      formData
+    );
+  }
 }

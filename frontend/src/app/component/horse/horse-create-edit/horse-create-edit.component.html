@@ -106,7 +106,34 @@
       Image
     </label>
     <div class="col-md-10">
-        <input type="file" class="form-control" id="horseImage" name="horseImage" accept="image/*" (change)="onFileSelected($event)">
+        @if (imagePreviewUrl) {
+          <div class="mb-3">
+            <img
+              [src]="imagePreviewUrl"
+              alt="Horse image preview"
+              class="img-fluid rounded border"
+              style="max-height: 18rem;">
+          </div>
+        }
+
+        @if (!modeIsCreate && horse.imageUrl) {
+          <div class="form-check mb-3">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="deleteHorseImage"
+              name="deleteHorseImage"
+              [(ngModel)]="shouldDeleteImage"
+              (ngModelChange)="onDeleteImageChange()">
+            <label class="form-check-label" for="deleteHorseImage">
+              Delete image
+            </label>
+          </div>
+        }
+
+        @if (!shouldDeleteImage) {
+          <input type="file" class="form-control" id="horseImage" name="horseImage" accept="image/*" (change)="onFileSelected($event)">
+        }
     </div>
   </div>
 
@@ -119,4 +146,3 @@
       </button>
   </div>
 </form>
-

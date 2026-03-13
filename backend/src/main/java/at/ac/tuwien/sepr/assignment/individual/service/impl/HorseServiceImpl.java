@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
@@ -102,6 +103,24 @@ public class HorseServiceImpl implements HorseService {
   public HorseImageDto getImageById(long id) throws NotFoundException {
     LOG.trace("getImageById({})", id);
     return mapper.entityToImageDto(dao.getImageById(id));
+  }
+
+  @Override
+  public HorseDetailDto patch(long id, HorsePatchDto horse) throws ValidationException, ConflictException, NotFoundException {
+    LOG.trace("patch({}, {})", id, horse);
+    validator.validateForPatch(horse);
+    if (horse.ownerId() != null) {
+      try {
+        ownerService.getById(horse.ownerId());
+      } catch (NotFoundException e) {
+        throw new ConflictException("Patching horse failed because referenced owner does not exist",
+            Collections.singletonList("Owner with ID %d does not exist".formatted(horse.ownerId())));
+      }
+    }
+    var patchedHorse = dao.patch(id, horse);
+    return mapper.entityToDetailDto(
+        patchedHorse,
+        ownerMapForSingleId(patchedHorse.ownerId()));
   }
 
 

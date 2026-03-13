@@ -4,9 +4,10 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {ToastrService} from 'ngx-toastr';
 import {Observable, of} from 'rxjs';
 import {AutocompleteComponent} from 'src/app/component/autocomplete/autocomplete.component';
-import {Horse, convertFromHorseToCreate} from 'src/app/dto/horse';
+import {Horse, convertFromHorseToCreate, convertFromHorseToPatch} from 'src/app/dto/horse';
 import {Owner} from 'src/app/dto/owner';
 import {Sex} from 'src/app/dto/sex';
+import {environment} from 'src/environments/environment';
 import {HorseService} from 'src/app/service/horse.service';
 import {OwnerService} from 'src/app/service/owner.service';
 
@@ -27,6 +28,7 @@ export enum HorseCreateEditMode {
 })
 export class HorseCreateEditComponent implements OnInit {
   mode: HorseCreateEditMode = HorseCreateEditMode.create;
+  shouldDeleteImage = false;
   horse: Horse = {
     id: undefined,
     name: '',
@@ -34,6 +36,7 @@ export class HorseCreateEditComponent implements OnInit {
     dateOfBirth: '',
     sex: Sex.female,
     image: undefined,
+    imageUrl: undefined,
   };
 
 
@@ -70,6 +73,15 @@ export class HorseCreateEditComponent implements OnInit {
 
   get modeIsCreate(): boolean {
     return this.mode === HorseCreateEditMode.create;
+  }
+
+  public get imagePreviewUrl(): string | null {
+    if (!this.horse.imageUrl) {
+      return null;
+    }
+    return this.horse.imageUrl.startsWith('http')
+      ? this.horse.imageUrl
+      : `${environment.backendUrl}${this.horse.imageUrl}`;
   }
 
 
@@ -124,6 +136,16 @@ export class HorseCreateEditComponent implements OnInit {
             convertFromHorseToCreate(this.horse)
           );
           break;
+        case HorseCreateEditMode.edit:
+          if (typeof this.horse.id === 'undefined') {
+            console.error('Cannot patch horse without id', this.horse);
+            return;
+          }
+          observable = this.service.patch(
+            this.horse.id,
+            convertFromHorseToPatch(this.horse, this.shouldDeleteImage)
+          );
+          break;
         default:
           console.error('Unknown HorseCreateEditMode', this.mode);
           return;
@@ -146,7 +168,14 @@ export class HorseCreateEditComponent implements OnInit {
 
     if (files && files.length > 0) {
       this.horse.image = files[0];
+      this.shouldDeleteImage = false;
     } else {
+      this.horse.image = undefined;
+    }
+  }
+
+  public onDeleteImageChange(): void {
+    if (this.shouldDeleteImage) {
       this.horse.image = undefined;
     }
   }
@@ -154,6 +183,7 @@ export class HorseCreateEditComponent implements OnInit {
   private loadHorseForEdit(id: number): void {
     this.service.getById(id).subscribe({
       next: horse => {
+        this.shouldDeleteImage = false;
         this.horse = {
           ...horse,
           image: undefined,

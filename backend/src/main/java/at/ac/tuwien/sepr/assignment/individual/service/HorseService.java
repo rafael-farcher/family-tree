@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
@@ -53,4 +54,16 @@ public interface HorseService {
    *                           or if no image is stored for that horse
    */
   HorseImageDto getImageById(long id) throws NotFoundException;
+
+  /**
+   * Patches the horse with the given ID using the supplied data.
+   *
+   * @param id the ID of the horse to patch
+   * @param horse the patch data to apply
+   * @return the patched horse
+   * @throws ValidationException if the patch data is invalid
+   * @throws ConflictException if the patch data conflicts with the current system state
+   * @throws NotFoundException if the horse with the given ID does not exist
+   */
+  HorseDetailDto patch(long id, HorsePatchDto horse) throws ValidationException, ConflictException, NotFoundException;
 }

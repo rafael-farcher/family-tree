@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import java.util.List;
@@ -46,4 +47,14 @@ public interface HorseDao {
    *                           or if no image is stored for that horse
    */
   Horse getImageById(long id) throws NotFoundException;
+
+  /**
+   * Patch a horse by its ID in the persistent data store.
+   *
+   * @param id the ID of the horse to patch
+   * @param horse the patch data to apply
+   * @return the patched horse
+   * @throws NotFoundException if the horse with the given ID does not exist
+   */
+  Horse patch(long id, HorsePatchDto horse) throws NotFoundException;
 }

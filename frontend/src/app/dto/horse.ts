@@ -32,6 +32,16 @@ export interface HorseCreate {
   image?: File;
 }
 
+export interface HorsePatch {
+  name: string;
+  description?: string;
+  dateOfBirth: string;
+  sex: Sex;
+  ownerId?: number;
+  image?: File;
+  shouldDeleteImage: boolean;
+}
+
 export function convertFromHorseToCreate(horse: Horse): HorseCreate {
   return {
     name: horse.name,
@@ -40,5 +50,17 @@ export function convertFromHorseToCreate(horse: Horse): HorseCreate {
     sex: horse.sex,
     ownerId: horse.owner?.id,
     image: horse.image,
+  };
+}
+
+export function convertFromHorseToPatch(horse: Horse, shouldDeleteImage: boolean): HorsePatch {
+  return {
+    name: horse.name,
+    description: horse.description,
+    dateOfBirth: horse.dateOfBirth,
+    sex: horse.sex,
+    ownerId: horse.owner?.id,
+    image: horse.image,
+    shouldDeleteImage: shouldDeleteImage,
   };
 }
