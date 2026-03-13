@@ -1,0 +1,111 @@
+<h1 class="display-1">{{ heading }}</h1>
+
+<div class="row">
+  <div class="mb-2 col-lg-6">
+    <div class="row">
+      <label class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+        Name
+      </label>
+      <div class="col-md-10 col-lg-8">
+        <div class="form-control-plaintext">{{ horse.name }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 col-lg-6">
+    <div class="row">
+      <label class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+        Date of Birth
+      </label>
+      <div class="col-md-10 col-lg-8">
+        <div class="form-control-plaintext">{{ horse.dateOfBirth }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="mb-2 col-lg-6">
+    <div class="row">
+      <label class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+        Sex
+      </label>
+      <div class="col-md-10 col-lg-8">
+        <div class="form-control-plaintext">{{ horse.sex === 'FEMALE' ? 'Female' : 'Male' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 col-lg-6">
+    <div class="row">
+      <label class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+        Owner
+      </label>
+      <div class="col-md-10 col-lg-8">
+        <div class="form-control-plaintext">
+          {{ formatOwnerName(horse.owner) || 'No owner assigned' }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-2">
+  <label class="col-form-label text-md-end text-muted col-md-2">
+    Description
+  </label>
+  <div class="col-md-10">
+    <div class="form-control-plaintext">
+      {{ horse.description || 'No description' }}
+    </div>
+  </div>
+</div>
+
+<div class="row mb-2">
+  <label class="col-form-label text-md-end text-muted col-md-2">
+    Image
+  </label>
+  <div class="col-md-10">
+    @if (imagePreviewUrl) {
+      <div class="mb-3">
+        <img
+          [src]="imagePreviewUrl"
+          alt="Horse image"
+          class="img-fluid rounded border"
+          style="max-height: 18rem;">
+      </div>
+    } @else {
+      <div class="form-control-plaintext">No image uploaded</div>
+    }
+  </div>
+</div>
+
+<div class="mt-4 d-flex flex-row gap-2">
+  <a
+    class="btn btn-primary"
+    [routerLink]="['/horses', horse.id, 'edit']">
+    Edit
+  </a>
+
+  <button
+    class="btn btn-danger"
+    type="button"
+    (click)="horseForDeletion = horse"
+    data-bs-toggle="modal"
+    data-bs-target="#delete-dialog">
+    Delete
+  </button>
+
+  <a
+    class="btn btn-secondary"
+    [routerLink]="['/horses']">
+    Back to List
+  </a>
+</div>
+
+<app-confirm-delete-dialog
+  id="delete-dialog"
+  [hidden]="!horseForDeletion"
+  [deleteWhat]="horseForDeletion?.name"
+  (confirm)="deleteHorse(horseForDeletion)">
+</app-confirm-delete-dialog>
