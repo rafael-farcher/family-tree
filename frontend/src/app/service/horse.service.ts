@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Horse, HorseCreate, HorsePatch } from '../dto/horse';
+import { Horse, HorseCreate, HorsePatch, HorseSearch } from '../dto/horse';
 
 const baseUri = environment.backendUrl + '/horses';
 
@@ -22,6 +22,37 @@ export class HorseService {
    */
   getAll(): Observable<Horse[]> {
     return this.http.get<Horse[]>(baseUri);
+  }
+
+  /**
+   * Search for horses matching the given criteria.
+   *
+   * @param search the search criteria
+   * @return observable list of found horses.
+   */
+  search(search: HorseSearch): Observable<Horse[]> {
+    let params = new HttpParams();
+
+    if (search.name && search.name.trim().length > 0) {
+      params = params.set('name', search.name.trim());
+    }
+    if (search.description && search.description.trim().length > 0) {
+      params = params.set('description', search.description.trim());
+    }
+    if (search.bornBefore && search.bornBefore.trim().length > 0) {
+      params = params.set('bornBefore', search.bornBefore.trim());
+    }
+    if (search.sex) {
+      params = params.set('sex', search.sex);
+    }
+    if (search.ownerName && search.ownerName.trim().length > 0) {
+      params = params.set('ownerName', search.ownerName.trim());
+    }
+    if (typeof search.limit === 'number') {
+      params = params.set('limit', String(search.limit));
+    }
+
+    return this.http.get<Horse[]>(baseUri, { params });
   }
 
   /**

@@ -55,8 +55,10 @@ public class HorseEndpoint {
   public Stream<HorseListDto> searchHorses(HorseSearchDto searchParameters) {
     LOG.info("GET " + BASE_PATH);
     LOG.debug("request parameters: {}", searchParameters);
-    // TODO We have the request params in the DTO now, but don't do anything with them yet…
-    return service.allHorses();
+    if (isEmptySearch(searchParameters)) {
+      return service.allHorses();
+    }
+    return service.search(searchParameters);
   }
 
   /**
@@ -139,6 +141,15 @@ public class HorseEndpoint {
         id,
         toPatch
     );
+  }
+
+  private boolean isEmptySearch(HorseSearchDto searchParameters) {
+    return (searchParameters.name() == null || searchParameters.name().isBlank())
+        && (searchParameters.description() == null || searchParameters.description().isBlank())
+        && searchParameters.bornBefore() == null
+        && searchParameters.sex() == null
+        && (searchParameters.ownerName() == null || searchParameters.ownerName().isBlank())
+        && searchParameters.limit() == null;
   }
 
 }

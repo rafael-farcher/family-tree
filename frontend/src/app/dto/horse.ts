@@ -20,7 +20,11 @@ export interface Horse {
 
 export interface HorseSearch {
   name?: string;
-  // TODO fill in missing fields
+  description?: string;
+  bornBefore?: string;
+  sex?: Sex;
+  ownerName?: string;
+  limit?: number;
 }
 
 export interface HorseCreate {

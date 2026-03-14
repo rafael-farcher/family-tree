@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
@@ -11,7 +12,10 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +34,10 @@ public class HorseJdbcDao implements HorseDao {
 
   private static final String SQL_SELECT_ALL =
       "SELECT id, name, description, date_of_birth, sex, owner_id FROM " + TABLE_NAME;
+
+  private static final String SQL_SEARCH_BASE =
+      "SELECT h.id, h.name, h.description, h.date_of_birth, h.sex, h.owner_id FROM " + TABLE_NAME + " h"
+          + " LEFT JOIN owner o ON h.owner_id = o.id";
 
   private static final String SQL_SELECT_BY_ID =
       "SELECT id, name, description, date_of_birth, sex, owner_id, image_content_type FROM " + TABLE_NAME
@@ -112,6 +120,54 @@ public class HorseJdbcDao implements HorseDao {
     LOG.trace("getAll()");
     return jdbcClient
         .sql(SQL_SELECT_ALL)
+        .query(this::mapRowWithoutImage)
+        .list();
+  }
+
+  @Override
+  public List<Horse> search(HorseSearchDto searchParameters) {
+    LOG.trace("search({})", searchParameters);
+    List<String> conditions = new ArrayList<>();
+    Map<String, Object> params = new HashMap<>();
+
+    if (searchParameters.name() != null && !searchParameters.name().isBlank()) {
+      conditions.add("UPPER(h.name) LIKE UPPER('%%' || :name || '%%')");
+      params.put("name", searchParameters.name());
+    }
+
+    if (searchParameters.description() != null && !searchParameters.description().isBlank()) {
+      conditions.add("UPPER(h.description) LIKE UPPER('%%' || :description || '%%')");
+      params.put("description", searchParameters.description());
+    }
+
+    if (searchParameters.bornBefore() != null) {
+      conditions.add("h.date_of_birth <= :bornBefore");
+      params.put("bornBefore", searchParameters.bornBefore());
+    }
+
+    if (searchParameters.sex() != null) {
+      conditions.add("h.sex = :sex");
+      params.put("sex", searchParameters.sex().toString());
+    }
+
+    if (searchParameters.ownerName() != null && !searchParameters.ownerName().isBlank()) {
+      conditions.add("UPPER(o.first_name || ' ' || o.last_name) LIKE UPPER('%%' || :ownerName || '%%')");
+      params.put("ownerName", searchParameters.ownerName());
+    }
+
+    StringBuilder query = new StringBuilder(SQL_SEARCH_BASE);
+    if (!conditions.isEmpty()) {
+      query.append(" WHERE ").append(String.join(" AND ", conditions));
+    }
+
+    if (searchParameters.limit() != null) {
+      query.append(" LIMIT :limit");
+      params.put("limit", searchParameters.limit());
+    }
+
+    return jdbcClient
+        .sql(query.toString())
+        .params(params)
         .query(this::mapRowWithoutImage)
         .list();
   }

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.persistence;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import java.util.List;
@@ -18,6 +19,13 @@ public interface HorseDao {
    */
   List<Horse> getAll();
 
+  /**
+   * Search for horses matching the given criteria.
+   *
+   * @param searchParameters the parameters used to filter the horses
+   * @return a list of horses matching the search parameters
+   */
+  List<Horse> search(HorseSearchDto searchParameters);
 
   /**
    * Create a horse with the data given in {@code horse}

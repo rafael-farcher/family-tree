@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
@@ -20,6 +21,14 @@ public interface HorseService {
    * @return list of all stored horses
    */
   Stream<HorseListDto> allHorses();
+
+  /**
+   * Searches for horses using the given search parameters.
+   *
+   * @param searchParameters the parameters used to filter the horses
+   * @return a stream of matching horses
+   */
+  Stream<HorseListDto> search(HorseSearchDto searchParameters);
 
   /**
    * Creates a horse with the data given in {@code horse}
