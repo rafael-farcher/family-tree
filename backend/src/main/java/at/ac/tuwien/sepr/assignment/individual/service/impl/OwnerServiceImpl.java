@@ -35,6 +35,13 @@ public class OwnerServiceImpl implements OwnerService {
     this.mapper = mapper;
   }
 
+  @Override
+  public Stream<OwnerDto> getAll() {
+    LOG.trace("getAll()");
+    return dao.getAll().stream()
+        .map(mapper::entityToDto);
+  }
+
   /**
    * Retrieves an owner by ID.
    *

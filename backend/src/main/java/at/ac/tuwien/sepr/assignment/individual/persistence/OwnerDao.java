@@ -12,6 +12,13 @@ import java.util.Collection;
  */
 public interface OwnerDao {
   /**
+   * Fetch all owners from the persistent data store.
+   *
+   * @return all owners in the persistent data store
+   */
+  Collection<Owner> getAll();
+
+  /**
    * Fetch an owner from the persistent data store by its ID.
    *
    * @param id the ID of the owner to get

@@ -14,6 +14,13 @@ import java.util.stream.Stream;
  */
 public interface OwnerService {
   /**
+   * Fetch all owners from the persistent data store.
+   *
+   * @return a stream of all owners
+   */
+  Stream<OwnerDto> getAll();
+
+  /**
    * Fetch an owner from the persistent data store by its ID.
    *
    * @param id the ID of the owner to get

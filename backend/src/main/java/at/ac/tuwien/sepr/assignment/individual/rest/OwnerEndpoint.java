@@ -36,6 +36,10 @@ public class OwnerEndpoint {
   @GetMapping
   public Stream<OwnerDto> search(OwnerSearchDto searchParameters) {
     LOG.info("GET " + BASE_PATH + " query parameters: {}", searchParameters);
+    if ((searchParameters.name() == null || searchParameters.name().isBlank())
+        && searchParameters.maxAmount() == null) {
+      return service.getAll();
+    }
     return service.search(searchParameters);
   }
 

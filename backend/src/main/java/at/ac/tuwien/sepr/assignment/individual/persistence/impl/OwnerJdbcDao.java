@@ -32,6 +32,9 @@ public class OwnerJdbcDao implements OwnerDao {
               + " WHERE id = :id";
 
   private static final String SQL_SELECT_ALL =
+      "SELECT * FROM " + TABLE_NAME;
+
+  private static final String SQL_SELECT_ALL_BY_ID =
       "SELECT * FROM " + TABLE_NAME
               + " WHERE id IN (:ids)";
 
@@ -71,6 +74,15 @@ public class OwnerJdbcDao implements OwnerDao {
   }
 
   @Override
+  public Collection<Owner> getAll() {
+    LOG.trace("getAll()");
+    return jdbcClient
+        .sql(SQL_SELECT_ALL)
+        .query(this::mapRow)
+        .list();
+  }
+
+  @Override
   public Owner create(OwnerCreateDto newOwner) {
     LOG.trace("create({})", newOwner);
 
@@ -104,7 +116,7 @@ public class OwnerJdbcDao implements OwnerDao {
   public Collection<Owner> getAllById(Collection<Long> ids) {
     LOG.trace("getAllById({})", ids);
     return jdbcClient
-        .sql(SQL_SELECT_ALL)
+        .sql(SQL_SELECT_ALL_BY_ID)
         .param("ids", ids)
         .query(this::mapRow)
         .list();

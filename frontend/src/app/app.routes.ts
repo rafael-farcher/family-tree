@@ -2,6 +2,7 @@ import {Routes} from '@angular/router';
 import {HorseCreateEditComponent, HorseCreateEditMode} from './component/horse/horse-create-edit/horse-create-edit.component';
 import {HorseDetailComponent} from './component/horse/horse-detail/horse-detail.component';
 import {HorseComponent} from './component/horse/horse.component';
+import {OwnerComponent} from "./component/owner/owner.component";
 
 export const routes: Routes = [
   {path: 'horses', children: [
@@ -10,5 +11,8 @@ export const routes: Routes = [
     {path: ':id/edit', component: HorseCreateEditComponent, data: {mode: HorseCreateEditMode.edit}},
     {path: ':id', component: HorseDetailComponent},
   ]},
+  {path: 'owners', children: [
+      {path: '', component: OwnerComponent},
+    ]},
   {path: '**', redirectTo: 'horses'},
 ];
