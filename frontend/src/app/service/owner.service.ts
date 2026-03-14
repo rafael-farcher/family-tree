@@ -30,4 +30,14 @@ export class OwnerService {
   getAll(): Observable<Owner[]> {
     return this.http.get<Owner[]>(baseUri);
   }
+
+  /**
+   * Create a new owner in the system.
+   *
+   * @param owner the data for the owner that should be created
+   * @return an Observable for the created owner
+   */
+  create(owner: Omit<Owner, 'id'>): Observable<Owner> {
+    return this.http.post<Owner>(baseUri, owner);
+  }
 }

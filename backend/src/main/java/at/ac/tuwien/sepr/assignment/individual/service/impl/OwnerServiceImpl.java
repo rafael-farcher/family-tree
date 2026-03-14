@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.assignment.individual.service.impl;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerSearchDto;
+import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import at.ac.tuwien.sepr.assignment.individual.mapper.OwnerMapper;
@@ -27,12 +28,15 @@ public class OwnerServiceImpl implements OwnerService {
 
   private final OwnerDao dao;
   private final OwnerMapper mapper;
+  private final OwnerValidator validator;
 
   public OwnerServiceImpl(
       OwnerDao dao,
-      OwnerMapper mapper) {
+      OwnerMapper mapper,
+      OwnerValidator validator) {
     this.dao = dao;
     this.mapper = mapper;
+    this.validator = validator;
   }
 
   @Override
@@ -96,11 +100,12 @@ public class OwnerServiceImpl implements OwnerService {
    * @param newOwner the details of the owner to create
    * @return the created {@link OwnerDto}
    * @throws ValidationException if validation fails
+   * @throws ConflictException if the owner email is already used
    */
   @Override
-  public OwnerDto create(OwnerCreateDto newOwner) throws ValidationException {
+  public OwnerDto create(OwnerCreateDto newOwner) throws ValidationException, ConflictException {
     LOG.trace("create({})", newOwner);
-    // TODO validation
+    validator.validateForCreate(newOwner);
     return mapper.entityToDto(dao.create(newOwner));
   }
 }

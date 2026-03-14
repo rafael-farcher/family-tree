@@ -51,6 +51,14 @@ public interface OwnerDao {
   Collection<Owner> search(OwnerSearchDto searchParameters);
 
   /**
+   * Checks whether an owner with the given email already exists.
+   *
+   * @param email the email address to check
+   * @return {@code true} if an owner with the given email exists, {@code false} otherwise
+   */
+  boolean existsByEmail(String email);
+
+  /**
    * Create a new owner in the persistent data store.
    *
    * @param newOwner the data to create the new owner from

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS owner
   last_name VARCHAR(255) NOT NULL,
   email VARCHAR(255)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_owner_email ON owner(email);
 
 
 CREATE TABLE IF NOT EXISTS horse

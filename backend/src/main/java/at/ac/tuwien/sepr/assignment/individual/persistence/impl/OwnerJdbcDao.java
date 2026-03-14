@@ -44,6 +44,10 @@ public class OwnerJdbcDao implements OwnerDao {
 
   private static final String SQL_SELECT_SEARCH_LIMIT_CLAUSE = " LIMIT :limit";
 
+  private static final String SQL_EXISTS_BY_EMAIL =
+      "SELECT COUNT(*) FROM " + TABLE_NAME
+          + " WHERE email = :email";
+
   private static final String SQL_CREATE =
       "INSERT INTO " + TABLE_NAME + " (first_name, last_name, email)"
       + " VALUES (:first_name, :last_name, :email)";
@@ -141,6 +145,17 @@ public class OwnerJdbcDao implements OwnerDao {
         .params(params)
         .query(this::mapRow)
         .list();
+  }
+
+  @Override
+  public boolean existsByEmail(String email) {
+    LOG.trace("existsByEmail({})", email);
+    Integer amount = jdbcClient
+        .sql(SQL_EXISTS_BY_EMAIL)
+        .param("email", email)
+        .query(Integer.class)
+        .single();
+    return amount != null && amount > 0;
   }
 
   private Owner mapRow(ResultSet resultSet, int i) throws SQLException {

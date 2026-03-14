@@ -3,6 +3,10 @@ import {HorseCreateEditComponent, HorseCreateEditMode} from './component/horse/h
 import {HorseDetailComponent} from './component/horse/horse-detail/horse-detail.component';
 import {HorseComponent} from './component/horse/horse.component';
 import {OwnerComponent} from "./component/owner/owner.component";
+import {
+  OwnerCreateEditComponent,
+  OwnerCreateEditMode
+} from "./component/owner/owner-create-edit/owner-create-edit.component";
 
 export const routes: Routes = [
   {path: 'horses', children: [
@@ -13,6 +17,7 @@ export const routes: Routes = [
   ]},
   {path: 'owners', children: [
       {path: '', component: OwnerComponent},
+      {path: 'create', component: OwnerCreateEditComponent, data: {mode: OwnerCreateEditMode.create}},
     ]},
   {path: '**', redirectTo: 'horses'},
 ];

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.assignment.individual.service;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerSearchDto;
+import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.util.Collection;
@@ -57,7 +58,8 @@ public interface OwnerService {
    *
    * @param newOwner the data for the new owner
    * @return the owner, that was just newly created in the persistent data store
-   * @throws ValidationException if the
+   * @throws ValidationException if the given owner data is invalid
+   * @throws ConflictException if the given owner data conflicts with existing owners
    */
-  OwnerDto create(OwnerCreateDto newOwner) throws ValidationException;
+  OwnerDto create(OwnerCreateDto newOwner) throws ValidationException, ConflictException;
 }
