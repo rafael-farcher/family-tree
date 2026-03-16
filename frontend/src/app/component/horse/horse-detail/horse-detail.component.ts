@@ -1,16 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
-import {FormsModule, NgForm, NgModel} from '@angular/forms';
+import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {ToastrService} from 'ngx-toastr';
-import {of} from 'rxjs';
 import { ConfirmDeleteDialogComponent } from 'src/app/component/confirm-delete-dialog/confirm-delete-dialog.component';
 import {Horse} from 'src/app/dto/horse';
 import {Owner} from 'src/app/dto/owner';
 import {Sex} from 'src/app/dto/sex';
 import {environment} from 'src/environments/environment';
 import {HorseService} from 'src/app/service/horse.service';
-import {OwnerService} from 'src/app/service/owner.service';
 
 @Component({
   selector: 'app-horse-detail',
@@ -37,7 +35,6 @@ export class HorseDetailComponent implements OnInit {
 
   constructor(
     private service: HorseService,
-    private ownerService: OwnerService,
     private router: Router,
     private route: ActivatedRoute,
     private notification: ToastrService,
@@ -57,10 +54,6 @@ export class HorseDetailComponent implements OnInit {
       : `${environment.backendUrl}${this.horse.imageUrl}`;
   }
 
-  ownerSuggestions = (input: string) => (input === '')
-    ? of([])
-    : this.ownerService.searchByName(input, 5);
-
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       this.horse.id = params['id'] ? Number(params['id']) : undefined;
@@ -74,6 +67,12 @@ export class HorseDetailComponent implements OnInit {
     return (owner == null)
       ? ''
       : `${owner.firstName} ${owner.lastName}`;
+  }
+
+  public formatParentName(parent: Horse | null | undefined): string {
+    return (parent == null)
+      ? ''
+      : `${parent.name} (${parent.dateOfBirth})`;
   }
 
   deleteHorse(horse: Horse | undefined): void {

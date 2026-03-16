@@ -14,6 +14,8 @@ export interface Horse {
   dateOfBirth: string; // See above comment for why this is a string
   sex: Sex;
   owner?: Owner;
+  parent1?: Horse;
+  parent2?: Horse;
   image?: File;
   imageUrl?: string;
 }
@@ -33,6 +35,8 @@ export interface HorseCreate {
   dateOfBirth: string;
   sex: Sex;
   ownerId?: number;
+  parent1Id?: number;
+  parent2Id?: number;
   image?: File;
 }
 
@@ -42,6 +46,8 @@ export interface HorsePatch {
   dateOfBirth: string;
   sex: Sex;
   ownerId?: number;
+  parent1Id?: number;
+  parent2Id?: number;
   image?: File;
   shouldDeleteImage: boolean;
 }
@@ -53,6 +59,8 @@ export function convertFromHorseToCreate(horse: Horse): HorseCreate {
     dateOfBirth: horse.dateOfBirth,
     sex: horse.sex,
     ownerId: horse.owner?.id,
+    parent1Id: horse.parent1?.id,
+    parent2Id: horse.parent2?.id,
     image: horse.image,
   };
 }
@@ -64,6 +72,8 @@ export function convertFromHorseToPatch(horse: Horse, shouldDeleteImage: boolean
     dateOfBirth: horse.dateOfBirth,
     sex: horse.sex,
     ownerId: horse.owner?.id,
+    parent1Id: horse.parent1?.id,
+    parent2Id: horse.parent2?.id,
     image: horse.image,
     shouldDeleteImage: shouldDeleteImage,
   };

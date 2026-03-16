@@ -2,14 +2,18 @@ package at.ac.tuwien.sepr.assignment.individual.service.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
+import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
+import at.ac.tuwien.sepr.assignment.individual.persistence.HorseDao;
 import at.ac.tuwien.sepr.assignment.individual.persistence.OwnerDao;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,11 +25,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class HorseValidator {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  private static final int MAX_NAME_LENGTH = 255;
   private final OwnerDao ownerDao;
+  private final HorseDao horseDao;
 
   @Autowired
-  public HorseValidator(OwnerDao ownerDao) {
+  public HorseValidator(OwnerDao ownerDao, HorseDao horseDao) {
     this.ownerDao = ownerDao;
+    this.horseDao = horseDao;
   }
 
 
@@ -50,8 +57,21 @@ public class HorseValidator {
         validationErrors.add("Horse description too long: longer than 4095 characters");
       }
     }
+    if (horse.name() == null || horse.name().isBlank()) {
+      validationErrors.add("Horse name is required");
+    } else if (horse.name().length() > MAX_NAME_LENGTH) {
+      validationErrors.add("Horse name too long: longer than 255 characters");
+    }
+    if (horse.dateOfBirth() == null) {
+      validationErrors.add("Horse date of birth is required");
+    }
+    if (horse.sex() == null) {
+      validationErrors.add("Horse sex is required");
+    }
 
     validateReferencedOwner(horse.ownerId());
+    validateReferencedParents(horse.parent1Id(), horse.parent2Id(), horse.dateOfBirth());
+    validateAcyclicParentReferences(null, horse.parent1Id(), horse.parent2Id());
 
     // TODO this is not complete…
 
@@ -68,12 +88,14 @@ public class HorseValidator {
    * @throws ValidationException if validation fails
    * @throws ConflictException if validation fails because the referenced owner does not exist
    */
-  public void validateForPatch(HorsePatchDto horse) throws ValidationException, ConflictException {
-    LOG.trace("validateForPatch({})", horse);
+  public void validateForPatch(long horseId, HorsePatchDto horse) throws ValidationException, ConflictException {
+    LOG.trace("validateForPatch({}, {})", horseId, horse);
     List<String> validationErrors = new ArrayList<>();
 
     if (horse.name() == null || horse.name().isBlank()) {
       validationErrors.add("Horse name is required");
+    } else if (horse.name().length() > MAX_NAME_LENGTH) {
+      validationErrors.add("Horse name too long: longer than 255 characters");
     }
     if (horse.dateOfBirth() == null) {
       validationErrors.add("Horse date of birth is required");
@@ -101,6 +123,124 @@ public class HorseValidator {
     }
 
     validateReferencedOwner(horse.ownerId());
+    validatePatchedHorseIsNotItsOwnParent(horseId, horse.parent1Id(), horse.parent2Id());
+    validateReferencedParents(horse.parent1Id(), horse.parent2Id(), horse.dateOfBirth());
+    validateAcyclicParentReferences(horseId, horse.parent1Id(), horse.parent2Id());
+  }
+
+  private void validatePatchedHorseIsNotItsOwnParent(long horseId, Long parent1Id, Long parent2Id) throws ValidationException {
+    LOG.trace("validatePatchedHorseIsNotItsOwnParent({}, {}, {})", horseId, parent1Id, parent2Id);
+    List<String> validationErrors = new ArrayList<>();
+    if (parent1Id != null && parent1Id == horseId) {
+      validationErrors.add("Horse cannot reference itself as parent1");
+    }
+    if (parent2Id != null && parent2Id == horseId) {
+      validationErrors.add("Horse cannot reference itself as parent2");
+    }
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse parents failed", validationErrors);
+    }
+  }
+
+  private void validateReferencedParents(Long parent1Id, Long parent2Id, java.time.LocalDate childDateOfBirth)
+      throws ConflictException, ValidationException {
+    LOG.trace("validateReferencedParents({}, {}, {})", parent1Id, parent2Id, childDateOfBirth);
+    if (parent1Id == null && parent2Id == null) {
+      return;
+    }
+    List<String> validationErrors = new ArrayList<>();
+    if (parent1Id != null && parent2Id != null && parent1Id.equals(parent2Id)) {
+      validationErrors.add("Horse cannot have the same parent twice");
+    }
+
+    Horse parent1 = null;
+    Horse parent2 = null;
+    if (parent1Id != null) {
+      parent1 = getExistingParent(parent1Id, "parent1");
+    }
+    if (parent2Id != null) {
+      parent2 = getExistingParent(parent2Id, "parent2");
+    }
+
+    if (childDateOfBirth != null) {
+      if (parent1 != null && parent1.dateOfBirth() != null && !parent1.dateOfBirth().isBefore(childDateOfBirth)) {
+        validationErrors.add("Parent1 must be born before the child");
+      }
+      if (parent2 != null && parent2.dateOfBirth() != null && !parent2.dateOfBirth().isBefore(childDateOfBirth)) {
+        validationErrors.add("Parent2 must be born before the child");
+      }
+    }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse parents failed", validationErrors);
+    }
+
+    if (parent1 != null && parent2 != null && parent1.sex() == parent2.sex()) {
+      throw new ConflictException(
+          "Validation failed because parents have the same sex",
+          Collections.singletonList("Parents must not have the same sex"));
+    }
+  }
+
+  private Horse getExistingParent(Long parentId, String parentLabel) throws ConflictException {
+    LOG.trace("getExistingParent({}, {})", parentId, parentLabel);
+    try {
+      return horseDao.getById(parentId);
+    } catch (NotFoundException e) {
+      throw new ConflictException(
+          "Validation failed because referenced parent does not exist",
+          Collections.singletonList("Referenced %s with ID %d does not exist".formatted(parentLabel, parentId))
+      );
+    }
+  }
+
+  private void validateAcyclicParentReferences(Long horseId, Long parent1Id, Long parent2Id) throws ValidationException {
+    LOG.trace("validateAcyclicParentReferences({}, {}, {})", horseId, parent1Id, parent2Id);
+    List<String> validationErrors = new ArrayList<>();
+
+    if (parent1Id != null) {
+      validateParentChainIsAcyclic(horseId, parent1Id, "parent1", validationErrors);
+    }
+    if (parent2Id != null) {
+      validateParentChainIsAcyclic(horseId, parent2Id, "parent2", validationErrors);
+    }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse parents failed", validationErrors);
+    }
+  }
+
+  private void validateParentChainIsAcyclic(Long horseId, Long parentId, String parentLabel, List<String> validationErrors) {
+    LOG.trace("validateParentChainIsAcyclic({}, {}, {})", horseId, parentId, parentLabel);
+    Set<Long> visited = new HashSet<>();
+    collectCycleErrors(horseId, parentId, parentLabel, visited, validationErrors);
+  }
+
+  private void collectCycleErrors(Long horseId, Long currentHorseId, String parentLabel, Set<Long> visited, List<String> validationErrors) {
+    LOG.trace("collectCycleErrors({}, {}, {}, {})", horseId, currentHorseId, parentLabel, visited);
+    if (!visited.add(currentHorseId)) {
+      validationErrors.add("Referenced %s is part of a cyclic family tree".formatted(parentLabel));
+      return;
+    }
+
+    if (horseId != null && currentHorseId.equals(horseId)) {
+      validationErrors.add("Horse cannot reference one of its descendants as %s".formatted(parentLabel));
+      return;
+    }
+
+    Horse currentHorse;
+    try {
+      currentHorse = horseDao.getById(currentHorseId);
+    } catch (NotFoundException e) {
+      return;
+    }
+
+    if (currentHorse.parent1Id() != null) {
+      collectCycleErrors(horseId, currentHorse.parent1Id(), parentLabel, new HashSet<>(visited), validationErrors);
+    }
+    if (currentHorse.parent2Id() != null) {
+      collectCycleErrors(horseId, currentHorse.parent2Id(), parentLabel, new HashSet<>(visited), validationErrors);
+    }
   }
 
   private void validateReferencedOwner(Long ownerId) throws ConflictException {

@@ -14,6 +14,8 @@ public record HorseDetailDto(
     LocalDate dateOfBirth,
     Sex sex,
     OwnerDto owner,
+    HorseListDto parent1,
+    HorseListDto parent2,
     String imageUrl
 ) {
 }

@@ -33,14 +33,16 @@ public class HorseJdbcDao implements HorseDao {
   private static final String TABLE_NAME = "horse";
 
   private static final String SQL_SELECT_ALL =
-      "SELECT id, name, description, date_of_birth, sex, owner_id FROM " + TABLE_NAME;
+      "SELECT id, name, description, date_of_birth, sex, owner_id, parent1_id, parent2_id FROM " + TABLE_NAME;
 
   private static final String SQL_SEARCH_BASE =
-      "SELECT h.id, h.name, h.description, h.date_of_birth, h.sex, h.owner_id FROM " + TABLE_NAME + " h"
+      "SELECT h.id, h.name, h.description, h.date_of_birth, h.sex, h.owner_id, h.parent1_id, h.parent2_id FROM "
+          + TABLE_NAME + " h"
           + " LEFT JOIN owner o ON h.owner_id = o.id";
 
   private static final String SQL_SELECT_BY_ID =
-      "SELECT id, name, description, date_of_birth, sex, owner_id, image_content_type FROM " + TABLE_NAME
+      "SELECT id, name, description, date_of_birth, sex, owner_id, parent1_id, parent2_id, image_content_type FROM "
+          + TABLE_NAME
               + " WHERE ID = :id";
 
   private static final String SQL_SELECT_IMAGE_BY_ID =
@@ -50,6 +52,12 @@ public class HorseJdbcDao implements HorseDao {
   private static final String SQL_DELETE_BY_ID =
       "DELETE FROM " + TABLE_NAME + " WHERE id = :id";
 
+  private static final String SQL_CLEAR_PARENT1_REFERENCES =
+      "UPDATE " + TABLE_NAME + " SET parent1_id = NULL WHERE parent1_id = :id";
+
+  private static final String SQL_CLEAR_PARENT2_REFERENCES =
+      "UPDATE " + TABLE_NAME + " SET parent2_id = NULL WHERE parent2_id = :id";
+
   // Note: The weird formatting below is related to how we generate the template. You can remove the literal concatenations.
   private static final String SQL_INSERT =
       "INSERT INTO " + TABLE_NAME + """ 
@@ -58,6 +66,8 @@ public class HorseJdbcDao implements HorseDao {
        date_of_birth,
        sex,
        owner_id,
+       parent1_id,
+       parent2_id,
        image,
        image_content_type
       """
@@ -69,6 +79,8 @@ public class HorseJdbcDao implements HorseDao {
           :date_of_birth,
           :sex,
           :owner_id,
+          :parent1_id,
+          :parent2_id,
           :image,
           :image_content_type)
           """;
@@ -79,7 +91,9 @@ public class HorseJdbcDao implements HorseDao {
           description = :description,
           date_of_birth = :date_of_birth,
           sex = :sex,
-          owner_id = :owner_id
+          owner_id = :owner_id,
+          parent1_id = :parent1_id,
+          parent2_id = :parent2_id
       WHERE id = :id
       """;
 
@@ -90,6 +104,8 @@ public class HorseJdbcDao implements HorseDao {
           date_of_birth = :date_of_birth,
           sex = :sex,
           owner_id = :owner_id,
+          parent1_id = :parent1_id,
+          parent2_id = :parent2_id,
           image = :image,
           image_content_type = :image_content_type
       WHERE id = :id
@@ -102,6 +118,8 @@ public class HorseJdbcDao implements HorseDao {
           date_of_birth = :date_of_birth,
           sex = :sex,
           owner_id = :owner_id,
+          parent1_id = :parent1_id,
+          parent2_id = :parent2_id,
           image = NULL,
           image_content_type = NULL
       WHERE id = :id
@@ -217,6 +235,8 @@ public class HorseJdbcDao implements HorseDao {
         .param("date_of_birth", horse.dateOfBirth())
         .param("sex", horse.sex().toString())
         .param("owner_id", horse.ownerId())
+        .param("parent1_id", horse.parent1Id())
+        .param("parent2_id", horse.parent2Id())
         .param("image", image)
         .param("image_content_type", imageContentType)
         .update(keyHolder);
@@ -239,6 +259,8 @@ public class HorseJdbcDao implements HorseDao {
         horse.dateOfBirth(),
         horse.sex(),
         horse.ownerId(),
+        horse.parent1Id(),
+        horse.parent2Id(),
         image,
         imageContentType);
   }
@@ -269,6 +291,15 @@ public class HorseJdbcDao implements HorseDao {
   @Override
   public void deleteById(long id) throws NotFoundException {
     LOG.trace("deleteById({})", id);
+    jdbcClient
+        .sql(SQL_CLEAR_PARENT1_REFERENCES)
+        .param("id", id)
+        .update();
+    jdbcClient
+        .sql(SQL_CLEAR_PARENT2_REFERENCES)
+        .param("id", id)
+        .update();
+
     int deleted = jdbcClient
         .sql(SQL_DELETE_BY_ID)
         .param("id", id)
@@ -296,6 +327,8 @@ public class HorseJdbcDao implements HorseDao {
           .param("date_of_birth", horse.dateOfBirth())
           .param("sex", horse.sex().toString())
           .param("owner_id", horse.ownerId())
+          .param("parent1_id", horse.parent1Id())
+          .param("parent2_id", horse.parent2Id())
           .update();
     } else if (horse.image() != null && !horse.image().isEmpty()) {
       byte[] image;
@@ -313,6 +346,8 @@ public class HorseJdbcDao implements HorseDao {
           .param("date_of_birth", horse.dateOfBirth())
           .param("sex", horse.sex().toString())
           .param("owner_id", horse.ownerId())
+          .param("parent1_id", horse.parent1Id())
+          .param("parent2_id", horse.parent2Id())
           .param("image", image)
           .param("image_content_type", horse.image().getContentType())
           .update();
@@ -325,6 +360,8 @@ public class HorseJdbcDao implements HorseDao {
           .param("date_of_birth", horse.dateOfBirth())
           .param("sex", horse.sex().toString())
           .param("owner_id", horse.ownerId())
+          .param("parent1_id", horse.parent1Id())
+          .param("parent2_id", horse.parent2Id())
           .update();
     }
 
@@ -347,6 +384,8 @@ public class HorseJdbcDao implements HorseDao {
         result.getDate("date_of_birth").toLocalDate(),
         Sex.valueOf(result.getString("sex")),
         result.getObject("owner_id", Long.class),
+        result.getObject("parent1_id", Long.class),
+        result.getObject("parent2_id", Long.class),
         result.getBytes("image"),
         result.getString("image_content_type"));
   }
@@ -359,6 +398,8 @@ public class HorseJdbcDao implements HorseDao {
         result.getDate("date_of_birth").toLocalDate(),
         Sex.valueOf(result.getString("sex")),
         result.getObject("owner_id", Long.class),
+        result.getObject("parent1_id", Long.class),
+        result.getObject("parent2_id", Long.class),
         null,
         null);
   }
@@ -371,6 +412,8 @@ public class HorseJdbcDao implements HorseDao {
         result.getDate("date_of_birth").toLocalDate(),
         Sex.valueOf(result.getString("sex")),
         result.getObject("owner_id", Long.class),
+        result.getObject("parent1_id", Long.class),
+        result.getObject("parent2_id", Long.class),
         null,
         result.getString("image_content_type"));
   }
@@ -378,6 +421,8 @@ public class HorseJdbcDao implements HorseDao {
   private Horse mapImageRow(ResultSet result, int rownum) throws SQLException {
     return new Horse(
         result.getLong("id"),
+        null,
+        null,
         null,
         null,
         null,

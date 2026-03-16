@@ -88,6 +88,14 @@ export class HorseService {
       formData.append("ownerId", horse.ownerId.toString());
     }
 
+    if (horse.parent1Id) {
+      formData.append("parent1Id", horse.parent1Id.toString());
+    }
+
+    if (horse.parent2Id) {
+      formData.append("parent2Id", horse.parent2Id.toString());
+    }
+
     if (horse.image) {
       formData.append("image", horse.image);
     }
@@ -118,6 +126,14 @@ export class HorseService {
 
     if (horse.ownerId) {
       formData.append("ownerId", horse.ownerId.toString());
+    }
+
+    if (horse.parent1Id) {
+      formData.append("parent1Id", horse.parent1Id.toString());
+    }
+
+    if (horse.parent2Id) {
+      formData.append("parent2Id", horse.parent2Id.toString());
     }
 
     if (horse.image) {

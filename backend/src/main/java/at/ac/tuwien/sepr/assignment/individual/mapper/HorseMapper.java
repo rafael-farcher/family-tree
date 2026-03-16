@@ -55,7 +55,8 @@ public class HorseMapper {
    */
   public HorseDetailDto entityToDetailDto(
       Horse horse,
-      Map<Long, OwnerDto> owners) {
+      Map<Long, OwnerDto> owners,
+      Map<Long, Horse> parents) {
     LOG.trace("entityToDto({})", horse);
     if (horse == null) {
       return null;
@@ -68,6 +69,8 @@ public class HorseMapper {
         horse.dateOfBirth(),
         horse.sex(),
         getOwner(horse, owners),
+        getParent(horse.parent1Id(), parents, owners),
+        getParent(horse.parent2Id(), parents, owners),
         imageUrl(horse)
     );
   }
@@ -99,6 +102,16 @@ public class HorseMapper {
       owner = owners.get(ownerId);
     }
     return owner;
+  }
+
+  private HorseListDto getParent(Long parentId, Map<Long, Horse> parents, Map<Long, OwnerDto> owners) {
+    if (parentId == null) {
+      return null;
+    }
+    if (!parents.containsKey(parentId)) {
+      throw new FatalException("Given parent map does not contain parent with ID %d".formatted(parentId));
+    }
+    return entityToListDto(parents.get(parentId), owners);
   }
 
   private String imageUrl(Horse horse) {

@@ -61,6 +61,46 @@
   </div>
 </div>
 
+<div class="row">
+  <div class="mb-2 col-lg-6">
+    <div class="row">
+      <label class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+        Parent 1
+      </label>
+      <div class="col-md-10 col-lg-8">
+        @if (horse.parent1?.id) {
+          <a
+            class="form-control-plaintext link-primary text-decoration-none"
+            [routerLink]="['/horses', horse.parent1?.id]">
+            {{ formatParentName(horse.parent1) }}
+          </a>
+        } @else {
+          <div class="form-control-plaintext">No parent assigned</div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 col-lg-6">
+    <div class="row">
+      <label class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+        Parent 2
+      </label>
+      <div class="col-md-10 col-lg-8">
+        @if (horse.parent2?.id) {
+          <a
+            class="form-control-plaintext link-primary text-decoration-none"
+            [routerLink]="['/horses', horse.parent2?.id]">
+            {{ formatParentName(horse.parent2) }}
+          </a>
+        } @else {
+          <div class="form-control-plaintext">No parent assigned</div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row mb-2">
   <label class="col-form-label text-md-end text-muted col-md-2">
     Image

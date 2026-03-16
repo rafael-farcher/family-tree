@@ -18,14 +18,18 @@ import at.ac.tuwien.sepr.assignment.individual.service.HorseService;
 import at.ac.tuwien.sepr.assignment.individual.service.OwnerService;
 import java.lang.invoke.MethodHandles;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Implementation of {@link HorseService} for handling image storage and retrieval.
@@ -95,19 +99,23 @@ public class HorseServiceImpl implements HorseService {
     var newHorse = dao.create(
         horse
     );
-    var ownerMap = ownerMapForSingleId(newHorse.ownerId());
+    var parentMap = parentMapForHorse(newHorse);
+    var ownerMap = ownerMapForHorseAndParents(newHorse, parentMap);
     return mapper.entityToDetailDto(
         newHorse,
-        ownerMap);
+        ownerMap,
+        parentMap);
   }
 
   @Override
   public HorseDetailDto getById(long id) throws NotFoundException {
     LOG.trace("details({})", id);
     Horse horse = dao.getById(id);
+    var parentMap = parentMapForHorse(horse);
     return mapper.entityToDetailDto(
         horse,
-        ownerMapForSingleId(horse.ownerId()));
+        ownerMapForHorseAndParents(horse, parentMap),
+        parentMap);
   }
 
   @Override
@@ -117,6 +125,7 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
+  @Transactional
   public void deleteById(long id) throws NotFoundException {
     LOG.trace("deleteById({})", id);
     dao.deleteById(id);
@@ -125,21 +134,53 @@ public class HorseServiceImpl implements HorseService {
   @Override
   public HorseDetailDto patch(long id, HorsePatchDto horse) throws ValidationException, ConflictException, NotFoundException {
     LOG.trace("patch({}, {})", id, horse);
-    validator.validateForPatch(horse);
+    dao.getById(id);
+    validator.validateForPatch(id, horse);
     var patchedHorse = dao.patch(id, horse);
+    var parentMap = parentMapForHorse(patchedHorse);
     return mapper.entityToDetailDto(
         patchedHorse,
-        ownerMapForSingleId(patchedHorse.ownerId()));
+        ownerMapForHorseAndParents(patchedHorse, parentMap),
+        parentMap);
   }
 
 
-  private Map<Long, OwnerDto> ownerMapForSingleId(Long ownerId) {
+  private Map<Long, Horse> parentMapForHorse(Horse horse) {
+    Map<Long, Horse> parents = new HashMap<>();
+    if (horse.parent1Id() != null) {
+      parents.put(horse.parent1Id(), getExistingParent(horse.parent1Id()));
+    }
+    if (horse.parent2Id() != null) {
+      parents.put(horse.parent2Id(), getExistingParent(horse.parent2Id()));
+    }
+    return Map.copyOf(parents);
+  }
+
+  private Horse getExistingParent(Long parentId) {
     try {
-      return ownerId == null
-          ? null
-          : Collections.singletonMap(ownerId, ownerService.getById(ownerId));
+      return dao.getById(parentId);
     } catch (NotFoundException e) {
-      throw new FatalException("Owner %d referenced by horse not found".formatted(ownerId));
+      throw new FatalException("Parent %d referenced by horse not found".formatted(parentId), e);
+    }
+  }
+
+  private Map<Long, OwnerDto> ownerMapForHorseAndParents(Horse horse, Map<Long, Horse> parents) {
+    Set<Long> ownerIds = new HashSet<>();
+    if (horse.ownerId() != null) {
+      ownerIds.add(horse.ownerId());
+    }
+    for (Horse parent : parents.values()) {
+      if (parent.ownerId() != null) {
+        ownerIds.add(parent.ownerId());
+      }
+    }
+    if (ownerIds.isEmpty()) {
+      return Collections.emptyMap();
+    }
+    try {
+      return ownerService.getAllById(ownerIds);
+    } catch (NotFoundException e) {
+      throw new FatalException("Horse, that is already persisted, refers to non-existing owner", e);
     }
   }
 

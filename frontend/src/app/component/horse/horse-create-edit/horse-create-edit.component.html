@@ -101,6 +101,44 @@
       </div>
   </div>
 
+  <div class="row">
+    <div class="mb-2 col-lg-6">
+      <div class="row">
+        <label for="horseParent1" class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+          Parent 1
+        </label>
+          <app-autocomplete
+            id="horseParent1"
+            name="horseParent1"
+            class="col-md-10 col-lg-8"
+            textInputClass="form-control"
+            valueNeedsToMatchSuggestion="true"
+            [(ngModel)]="horse.parent1"
+            [formatModel]="formatParentName"
+            [suggestions]="parent1Suggestions">
+          </app-autocomplete>
+      </div>
+    </div>
+
+    <div class="mb-2 col-lg-6">
+      <div class="row">
+        <label for="horseParent2" class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+          Parent 2
+        </label>
+          <app-autocomplete
+            id="horseParent2"
+            name="horseParent2"
+            class="col-md-10 col-lg-8"
+            textInputClass="form-control"
+            valueNeedsToMatchSuggestion="true"
+            [(ngModel)]="horse.parent2"
+            [formatModel]="formatParentName"
+            [suggestions]="parent2Suggestions">
+          </app-autocomplete>
+      </div>
+    </div>
+  </div>
+
   <div class="row mb-2">
     <label for="horseImage" class="col-form-label text-md-end text-muted col-md-2">
       Image

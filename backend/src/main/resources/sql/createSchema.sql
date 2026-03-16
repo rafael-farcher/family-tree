@@ -15,8 +15,15 @@ CREATE TABLE IF NOT EXISTS horse
   description VARCHAR(4095),
   date_of_birth DATE NOT NULL,
   sex ENUM('MALE', 'FEMALE') NOT NULL,
-  owner_id BIGINT
+  owner_id BIGINT,
+  parent1_id BIGINT,
+  parent2_id BIGINT
 );
 
 ALTER TABLE horse ADD COLUMN IF NOT EXISTS image BLOB;
 ALTER TABLE horse ADD COLUMN IF NOT EXISTS image_content_type VARCHAR(255);
+ALTER TABLE horse ADD COLUMN IF NOT EXISTS parent1_id BIGINT;
+ALTER TABLE horse ADD COLUMN IF NOT EXISTS parent2_id BIGINT;
+ALTER TABLE horse ADD CONSTRAINT IF NOT EXISTS fk_horse_owner FOREIGN KEY (owner_id) REFERENCES owner(id);
+ALTER TABLE horse ADD CONSTRAINT IF NOT EXISTS fk_horse_parent1 FOREIGN KEY (parent1_id) REFERENCES horse(id);
+ALTER TABLE horse ADD CONSTRAINT IF NOT EXISTS fk_horse_parent2 FOREIGN KEY (parent2_id) REFERENCES horse(id);

@@ -15,6 +15,8 @@ public record HorsePatchDto(
         LocalDate dateOfBirth,
         Sex sex,
         Long ownerId,
+        Long parent1Id,
+        Long parent2Id,
         MultipartFile image,
         Boolean shouldDeleteImage
 ) {

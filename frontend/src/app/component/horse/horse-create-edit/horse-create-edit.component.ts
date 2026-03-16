@@ -1,8 +1,9 @@
 import {Component, OnInit} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
 import {FormsModule, NgForm, NgModel} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ToastrService} from 'ngx-toastr';
-import {Observable, of} from 'rxjs';
+import {map, Observable, of} from 'rxjs';
 import {AutocompleteComponent} from 'src/app/component/autocomplete/autocomplete.component';
 import {Horse, convertFromHorseToCreate, convertFromHorseToPatch} from 'src/app/dto/horse';
 import {Owner} from 'src/app/dto/owner';
@@ -96,9 +97,24 @@ export class HorseCreateEditComponent implements OnInit {
     }
   }
 
+  private get modeActionFailed(): string {
+    switch (this.mode) {
+      case HorseCreateEditMode.create:
+        return 'Create';
+      case HorseCreateEditMode.edit:
+        return 'Update';
+      default:
+        return '?';
+    }
+  }
+
   ownerSuggestions = (input: string) => (input === '')
     ? of([])
     : this.ownerService.searchByName(input, 5);
+
+  parent1Suggestions = (input: string) => this.parentSuggestions(input, this.horse.parent2?.id);
+
+  parent2Suggestions = (input: string) => this.parentSuggestions(input, this.horse.parent1?.id);
 
   ngOnInit(): void {
     this.mode = this.route.snapshot.data['mode'] ?? HorseCreateEditMode.create;
@@ -120,6 +136,12 @@ export class HorseCreateEditComponent implements OnInit {
     return (owner == null)
       ? ''
       : `${owner.firstName} ${owner.lastName}`;
+  }
+
+  public formatParentName(horse: Horse | null | undefined): string {
+    return (horse == null)
+      ? ''
+      : `${horse.name} (${horse.dateOfBirth})`;
   }
 
 
@@ -157,7 +179,7 @@ export class HorseCreateEditComponent implements OnInit {
         },
         error: error => {
           console.error('Error creating horse', error);
-          // TODO show an error message to the user. Include and sensibly present the info from the backend!
+          this.notification.error(this.formatErrorMessage(error), `Could Not ${this.modeActionFailed} Horse`);
         }
       });
     }
@@ -195,6 +217,41 @@ export class HorseCreateEditComponent implements OnInit {
         this.router.navigate(['/horses']);
       }
     });
+  }
+
+  private parentSuggestions(input: string, otherParentId: number | undefined): Observable<Horse[]> {
+    if (input === '') {
+      return of([]);
+    }
+
+    return this.service.search({
+      name: input,
+      limit: 5
+    }).pipe(
+      map(horses => horses.filter(horse =>
+        horse.id !== this.horse.id
+        && horse.id !== otherParentId
+      ))
+    );
+  }
+
+  private formatErrorMessage(error: HttpErrorResponse): string {
+    if (error.status === 0) {
+      return 'Is the backend up?';
+    }
+
+    if (typeof error.error?.message === 'string') {
+      const details = Array.isArray(error.error?.errors) && error.error.errors.length > 0
+        ? ` ${error.error.errors.join(' ')}`
+        : '';
+      return `${error.error.message}${details}`;
+    }
+
+    if (typeof error.message === 'string' && error.message.length > 0) {
+      return error.message;
+    }
+
+    return 'An unexpected error occurred.';
   }
 
 }
