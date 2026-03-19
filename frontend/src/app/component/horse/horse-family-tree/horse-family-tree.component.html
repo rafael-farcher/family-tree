@@ -1,0 +1,109 @@
+<h1 class="display-1">{{ heading }}</h1>
+
+<form class="row gy-2 gx-3 align-items-end mb-4" (ngSubmit)="onApplyGenerations()">
+  <div class="col-sm-4 col-lg-3">
+    <label for="familyTreeGenerations" class="form-label">Max Generations</label>
+    <input
+      type="number"
+      min="1"
+      step="1"
+      id="familyTreeGenerations"
+      name="familyTreeGenerations"
+      class="form-control"
+      [(ngModel)]="generationInput">
+    <div class="form-text">
+      Leave empty to show all ancestors.
+    </div>
+  </div>
+
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">
+      Load Tree
+    </button>
+  </div>
+
+  @if (rootHorseId) {
+    <div class="col-auto">
+      <a class="btn btn-secondary" [routerLink]="['/horses', rootHorseId]">
+        Back to Details
+      </a>
+    </div>
+  }
+</form>
+
+@if (bannerError) {
+  <div class="alert alert-danger" role="alert">
+    {{ bannerError }}
+  </div>
+}
+
+@if (tree) {
+  <ng-container
+    [ngTemplateOutlet]="treeNode"
+    [ngTemplateOutletContext]="{$implicit: tree, level: 0, path: 'root'}">
+  </ng-container>
+}
+
+<ng-template #treeNode let-node let-level="level" let-path="path">
+  <div class="family-tree-node mb-3" [class.family-tree-node-nested]="level > 0" [style.marginLeft.rem]="level * 1.5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-3 family-tree-node-row">
+          @if (hasParents(node)) {
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm rounded-circle family-tree-toggle"
+              (click)="toggleCollapsed(path)">
+              {{ isCollapsed(path) ? '+' : '-' }}
+            </button>
+          } @else {
+            <span class="family-tree-toggle-placeholder"></span>
+          }
+
+          <div class="flex-grow-1">
+            <a
+              class="fw-semibold text-decoration-none family-tree-node-link"
+              [routerLink]="['/horses', node.id]">
+              {{ node.name }}
+            </a>
+          </div>
+
+          <div class="text-muted family-tree-node-date">
+            {{ node.dateOfBirth }}
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            (click)="horseForDeletion = node"
+            data-bs-toggle="modal"
+            data-bs-target="#delete-tree-node-dialog">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (!isCollapsed(path)) {
+    @if (node.parent1) {
+      <ng-container
+        [ngTemplateOutlet]="treeNode"
+        [ngTemplateOutletContext]="{$implicit: node.parent1, level: level + 1, path: path + '-1'}">
+      </ng-container>
+    }
+    @if (node.parent2) {
+      <ng-container
+        [ngTemplateOutlet]="treeNode"
+        [ngTemplateOutletContext]="{$implicit: node.parent2, level: level + 1, path: path + '-2'}">
+      </ng-container>
+    }
+  }
+</ng-template>
+
+<app-confirm-delete-dialog
+  id="delete-tree-node-dialog"
+  [hidden]="!horseForDeletion"
+  [deleteWhat]="horseForDeletion?.name"
+  (confirm)="deleteHorse(horseForDeletion)">
+</app-confirm-delete-dialog>

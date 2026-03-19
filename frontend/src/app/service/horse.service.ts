@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Horse, HorseCreate, HorsePatch, HorseSearch } from '../dto/horse';
+import { Horse, HorseCreate, HorseFamilyTree, HorsePatch, HorseSearch } from '../dto/horse';
 
 const baseUri = environment.backendUrl + '/horses';
 
@@ -63,6 +63,23 @@ export class HorseService {
    */
   getById(id: number): Observable<Horse> {
     return this.http.get<Horse>(`${baseUri}/${id}`);
+  }
+
+  /**
+   * Get the family tree of a horse.
+   *
+   * @param id the root horse ID
+   * @param generations the maximum number of generations to include
+   * @return an Observable for the requested family tree
+   */
+  getFamilyTree(id: number, generations?: number): Observable<HorseFamilyTree> {
+    let params = new HttpParams();
+
+    if (typeof generations === 'number') {
+      params = params.set('generations', String(generations));
+    }
+
+    return this.http.get<HorseFamilyTree>(`${baseUri}/${id}/familytree`, { params });
   }
 
 

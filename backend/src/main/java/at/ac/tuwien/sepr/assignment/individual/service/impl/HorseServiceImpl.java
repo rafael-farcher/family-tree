@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.service.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseFamilyTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
@@ -125,6 +126,13 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
+  public HorseFamilyTreeDto getFamilyTree(long id, Integer generations) throws NotFoundException, ValidationException {
+    LOG.trace("getFamilyTree({}, {})", id, generations);
+    validator.validateFamilyTreeGenerations(generations);
+    return familyTreeForHorse(id, generations, new HashMap<>(), new HashSet<>());
+  }
+
+  @Override
   @Transactional
   public void deleteById(long id) throws NotFoundException {
     LOG.trace("deleteById({})", id);
@@ -142,6 +150,40 @@ public class HorseServiceImpl implements HorseService {
         patchedHorse,
         ownerMapForHorseAndParents(patchedHorse, parentMap),
         parentMap);
+  }
+
+  private HorseFamilyTreeDto familyTreeForHorse(long horseId, Integer generations, Map<Long, Horse> horseCache, Set<Long> visitedHorseIds)
+      throws NotFoundException {
+    if (!visitedHorseIds.add(horseId)) {
+      throw new FatalException("Horse family tree contains a cycle at horse %d".formatted(horseId));
+    }
+
+    Horse horse = horseByIdCached(horseId, horseCache);
+
+    if (generations != null && generations <= 1) {
+      return mapper.entityToFamilyTreeDto(horse, null, null);
+    }
+
+    Integer remainingGenerations = generations == null ? null : generations - 1;
+    HorseFamilyTreeDto parent1 = horse.parent1Id() == null
+        ? null
+        : familyTreeForHorse(horse.parent1Id(), remainingGenerations, horseCache, new HashSet<>(visitedHorseIds));
+    HorseFamilyTreeDto parent2 = horse.parent2Id() == null
+        ? null
+        : familyTreeForHorse(horse.parent2Id(), remainingGenerations, horseCache, new HashSet<>(visitedHorseIds));
+
+    return mapper.entityToFamilyTreeDto(horse, parent1, parent2);
+  }
+
+  private Horse horseByIdCached(long horseId, Map<Long, Horse> horseCache) throws NotFoundException {
+    Horse cachedHorse = horseCache.get(horseId);
+    if (cachedHorse != null) {
+      return cachedHorse;
+    }
+
+    Horse loadedHorse = dao.getById(horseId);
+    horseCache.put(horseId, loadedHorse);
+    return loadedHorse;
   }
 
 

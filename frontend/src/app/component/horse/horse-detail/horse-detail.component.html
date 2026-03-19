@@ -122,6 +122,12 @@
 
 <div class="mt-4 d-flex flex-row gap-2">
   <a
+    class="btn btn-dark"
+    [routerLink]="['/horses', horse.id, 'familytree']">
+    Family Tree
+  </a>
+
+  <a
     class="btn btn-primary"
     [routerLink]="['/horses', horse.id, 'edit']">
     Edit

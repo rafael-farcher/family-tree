@@ -128,6 +128,24 @@ public class HorseValidator {
     validateAcyclicParentReferences(horseId, horse.parent1Id(), horse.parent2Id());
   }
 
+  /**
+   * Validates the generations parameter used for loading a family tree.
+   *
+   * @param generations the requested maximum number of generations
+   * @throws ValidationException if the generations parameter is invalid
+   */
+  public void validateFamilyTreeGenerations(Integer generations) throws ValidationException {
+    LOG.trace("validateFamilyTreeGenerations({})", generations);
+    if (generations == null) {
+      return;
+    }
+    if (generations < 1) {
+      throw new ValidationException(
+          "Validation of family tree request failed",
+          Collections.singletonList("Generations must be greater than 0"));
+    }
+  }
+
   private void validatePatchedHorseIsNotItsOwnParent(long horseId, Long parent1Id, Long parent2Id) throws ValidationException {
     LOG.trace("validatePatchedHorseIsNotItsOwnParent({}, {}, {})", horseId, parent1Id, parent2Id);
     List<String> validationErrors = new ArrayList<>();

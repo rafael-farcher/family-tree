@@ -16,10 +16,9 @@
     @include button-variant($light, $light);
 }
 
-@each $color in (info, warning, danger) {
+@each $color in (info, warning, danger, dark) {
     $value: map.get($theme-colors, $color);
     tr:hover .responsive-#{$color}-button {
         @include button-variant($value, $value);
     }
 }
-

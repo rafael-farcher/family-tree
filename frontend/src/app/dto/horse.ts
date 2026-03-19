@@ -20,6 +20,14 @@ export interface Horse {
   imageUrl?: string;
 }
 
+export interface HorseFamilyTree {
+  id: number;
+  name: string;
+  dateOfBirth: string;
+  parent1?: HorseFamilyTree;
+  parent2?: HorseFamilyTree;
+}
+
 export interface HorseSearch {
   name?: string;
   description?: string;

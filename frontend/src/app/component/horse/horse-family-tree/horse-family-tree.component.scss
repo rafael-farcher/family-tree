@@ -1,0 +1,44 @@
+.family-tree-node-nested {
+  border-left: 2px solid var(--bs-border-color);
+  padding-left: 1rem;
+}
+
+.family-tree-toggle,
+.family-tree-toggle-placeholder {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+}
+
+.family-tree-toggle {
+  padding: 0;
+  line-height: 1;
+}
+
+.family-tree-toggle-placeholder {
+  display: inline-block;
+}
+
+.family-tree-node-link {
+  color: var(--bs-dark);
+}
+
+.family-tree-node-link:hover {
+  color: var(--bs-primary);
+}
+
+.family-tree-node-date {
+  min-width: 7.5rem;
+  text-align: right;
+}
+
+@media (max-width: 767.98px) {
+  .family-tree-node-row {
+    align-items: flex-start;
+  }
+
+  .family-tree-node-date {
+    min-width: 0;
+    text-align: left;
+  }
+}

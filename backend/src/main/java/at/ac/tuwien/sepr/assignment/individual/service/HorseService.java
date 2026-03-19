@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.service;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseFamilyTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
@@ -53,6 +54,18 @@ public interface HorseService {
    * @throws NotFoundException if the horse with the given ID does not exist in the persistent data store
    */
   HorseDetailDto getById(long id) throws NotFoundException;
+
+  /**
+   * Get the family tree for the horse with the given ID.
+   * The returned tree contains only ancestors, never descendants.
+   *
+   * @param id the ID of the horse whose family tree to get
+   * @param generations the maximum number of generations to include, counting the root horse; {@code null} means unlimited
+   * @return the family tree rooted at the horse with the given ID
+   * @throws NotFoundException if the horse with the given ID does not exist
+   * @throws ValidationException if the generations parameter is invalid
+   */
+  HorseFamilyTreeDto getFamilyTree(long id, Integer generations) throws NotFoundException, ValidationException;
 
   /**
    * Get the image data of the horse with given ID.

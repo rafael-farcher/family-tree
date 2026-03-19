@@ -4,6 +4,7 @@ package at.ac.tuwien.sepr.assignment.individual.rest;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorsePatchDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseFamilyTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
@@ -74,6 +76,25 @@ public class HorseEndpoint {
   public HorseDetailDto getById(@PathVariable("id") long id) throws NotFoundException {
     LOG.info("GET " + BASE_PATH + "/{}", id);
     return service.getById(id);
+  }
+
+  /**
+   * Retrieves the family tree of a horse by its ID.
+   *
+   * @param id the unique identifier of the horse
+   * @param generations the maximum number of generations to return, counting the root horse
+   * @return the family tree rooted at the requested horse
+   * @throws NotFoundException if the horse is not found
+   * @throws ValidationException if the generations parameter is invalid
+   */
+  @GetMapping("{id}/familytree")
+  public HorseFamilyTreeDto getFamilyTree(
+      @PathVariable("id") long id,
+      @RequestParam(value = "generations", required = false) Integer generations
+  ) throws NotFoundException, ValidationException {
+    LOG.info("GET " + BASE_PATH + "/{}/familytree", id);
+    LOG.debug("request parameters: generations={}", generations);
+    return service.getFamilyTree(id, generations);
   }
 
   /**

@@ -146,7 +146,6 @@ export class HorseCreateEditComponent implements OnInit {
 
 
   public onSubmit(form: NgForm): void {
-    console.log('is form valid?', form.valid, this.horse);
     if (form.valid) {
       if (this.horse.description === '') {
         delete this.horse.description;

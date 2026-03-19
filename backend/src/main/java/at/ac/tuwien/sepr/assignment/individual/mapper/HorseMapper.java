@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.mapper;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseFamilyTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseImageDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.OwnerDto;
@@ -90,6 +91,29 @@ public class HorseMapper {
         horse.id(),
         horse.image(),
         horse.imageContentType());
+  }
+
+  /**
+   * Converts a {@link Horse} entity into a {@link HorseFamilyTreeDto}.
+   *
+   * @param horse the horse entity to convert
+   * @param parent1 the first parent subtree
+   * @param parent2 the second parent subtree
+   * @return the converted {@link HorseFamilyTreeDto}
+   */
+  public HorseFamilyTreeDto entityToFamilyTreeDto(Horse horse, HorseFamilyTreeDto parent1, HorseFamilyTreeDto parent2) {
+    LOG.trace("entityToFamilyTreeDto({})", horse);
+    if (horse == null) {
+      return null;
+    }
+
+    return new HorseFamilyTreeDto(
+        horse.id(),
+        horse.name(),
+        horse.dateOfBirth(),
+        parent1,
+        parent2
+    );
   }
 
   private OwnerDto getOwner(Horse horse, Map<Long, OwnerDto> owners) {
