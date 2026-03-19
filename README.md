@@ -1,12 +1,13 @@
-12013936 -
-Rafael Farcher
+Matrikelnummer: 12013936  
+Name: Rafael Farcher
 
 ### Time Tracking
-| Date     | Hours | Stories      |
-|----------|-------|--------------|
-| 11.03.26 | 2     | Angabe/Setup |
-| 12.03.26 | 4     | US1, US2, US5 |
-| 13.03.26 | 4.5   | US3, US5, TS15 |
-| 14.03.26 | 5     | US6, US7, US8, TS22 |
-
-Total: 
+| Date     | Hours | Stories                   |
+|----------|---|---------------------------|
+| 11.03.26 | 2 | Angabe/Setup              |
+| 12.03.26 | 4 | US1, US2, US5             |
+| 13.03.26 | 4.5 | US3, US5, TS15            |
+| 14.03.26 | 9.5 | US6, US7, US8, TS12, TS22 |
+| 16.03.26 | 7.0 | US4                       |
+| 19.03.26 | 8.5 | US9, TS12                     |
+| Total    |   |                           |
