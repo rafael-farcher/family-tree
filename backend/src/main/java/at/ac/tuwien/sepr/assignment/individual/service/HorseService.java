@@ -28,8 +28,9 @@ public interface HorseService {
    *
    * @param searchParameters the parameters used to filter the horses
    * @return a stream of matching horses
+   * @throws ValidationException if the search parameters are invalid
    */
-  Stream<HorseListDto> search(HorseSearchDto searchParameters);
+  Stream<HorseListDto> search(HorseSearchDto searchParameters) throws ValidationException;
 
   /**
    * Creates a horse with the data given in {@code horse}

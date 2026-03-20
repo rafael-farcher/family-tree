@@ -39,9 +39,10 @@ public class OwnerEndpoint {
    *
    * @param searchParameters the parameters to filter the owner search
    * @return a stream of {@link OwnerDto} matching the search criteria
+   * @throws ValidationException if the search parameters are invalid
    */
   @GetMapping
-  public Stream<OwnerDto> search(OwnerSearchDto searchParameters) {
+  public Stream<OwnerDto> search(OwnerSearchDto searchParameters) throws ValidationException {
     LOG.info("GET " + BASE_PATH + " query parameters: {}", searchParameters);
     if ((searchParameters.name() == null || searchParameters.name().isBlank())
         && searchParameters.maxAmount() == null) {

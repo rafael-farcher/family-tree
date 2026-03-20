@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Validator for horse-related operations, ensuring that all horse data meets the required constraints.
@@ -26,6 +27,9 @@ import org.springframework.stereotype.Component;
 public class HorseValidator {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static final int MAX_NAME_LENGTH = 255;
+  private static final int MAX_DESCRIPTION_LENGTH = 4095;
+  private static final int MAX_OWNER_NAME_LENGTH = 511;
+  private static final int MAX_CONTENT_TYPE_LENGTH = 255;
   private final OwnerDao ownerDao;
   private final HorseDao horseDao;
 
@@ -47,33 +51,16 @@ public class HorseValidator {
        HorseCreateDto horse
   ) throws ValidationException, ConflictException {
     LOG.trace("validateForCreate({})", horse);
+    if (horse == null) {
+      throw new ValidationException("Validation of horse for create failed", List.of("Horse data must be provided"));
+    }
     List<String> validationErrors = new ArrayList<>();
-
-    if (horse.description() != null) {
-      if (horse.description().isBlank()) {
-        validationErrors.add("Horse description is given but blank");
-      }
-      if (horse.description().length() > 4095) {
-        validationErrors.add("Horse description too long: longer than 4095 characters");
-      }
-    }
-    if (horse.name() == null || horse.name().isBlank()) {
-      validationErrors.add("Horse name is required");
-    } else if (horse.name().length() > MAX_NAME_LENGTH) {
-      validationErrors.add("Horse name too long: longer than 255 characters");
-    }
-    if (horse.dateOfBirth() == null) {
-      validationErrors.add("Horse date of birth is required");
-    }
-    if (horse.sex() == null) {
-      validationErrors.add("Horse sex is required");
-    }
+    validateHorseData(horse.name(), horse.description(), horse.dateOfBirth(), horse.sex(), validationErrors);
+    validateImage(horse.image(), validationErrors);
 
     validateReferencedOwner(horse.ownerId());
     validateReferencedParents(horse.parent1Id(), horse.parent2Id(), horse.dateOfBirth());
     validateAcyclicParentReferences(null, horse.parent1Id(), horse.parent2Id());
-
-    // TODO this is not complete…
 
     if (!validationErrors.isEmpty()) {
       throw new ValidationException("Validation of horse for create failed", validationErrors);
@@ -90,27 +77,12 @@ public class HorseValidator {
    */
   public void validateForPatch(long horseId, HorsePatchDto horse) throws ValidationException, ConflictException {
     LOG.trace("validateForPatch({}, {})", horseId, horse);
+    if (horse == null) {
+      throw new ValidationException("Validation of horse for patch failed", List.of("Horse patch data must be provided"));
+    }
     List<String> validationErrors = new ArrayList<>();
-
-    if (horse.name() == null || horse.name().isBlank()) {
-      validationErrors.add("Horse name is required");
-    } else if (horse.name().length() > MAX_NAME_LENGTH) {
-      validationErrors.add("Horse name too long: longer than 255 characters");
-    }
-    if (horse.dateOfBirth() == null) {
-      validationErrors.add("Horse date of birth is required");
-    }
-    if (horse.sex() == null) {
-      validationErrors.add("Horse sex is required");
-    }
-    if (horse.description() != null) {
-      if (horse.description().isBlank()) {
-        validationErrors.add("Horse description is given but blank");
-      }
-      if (horse.description().length() > 4095) {
-        validationErrors.add("Horse description too long: longer than 4095 characters");
-      }
-    }
+    validateHorseData(horse.name(), horse.description(), horse.dateOfBirth(), horse.sex(), validationErrors);
+    validateImage(horse.image(), validationErrors);
     if (horse.shouldDeleteImage() == null) {
       validationErrors.add("Horse image deletion flag is required");
     }
@@ -126,6 +98,32 @@ public class HorseValidator {
     validatePatchedHorseIsNotItsOwnParent(horseId, horse.parent1Id(), horse.parent2Id());
     validateReferencedParents(horse.parent1Id(), horse.parent2Id(), horse.dateOfBirth());
     validateAcyclicParentReferences(horseId, horse.parent1Id(), horse.parent2Id());
+  }
+
+  /**
+   * Validates horse search parameters before they are passed to the persistence layer.
+   *
+   * @param searchParameters the search parameters to validate
+   * @throws ValidationException if validation fails
+   */
+  public void validateSearch(at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto searchParameters) throws ValidationException {
+    LOG.trace("validateSearch({})", searchParameters);
+    if (searchParameters == null) {
+      throw new ValidationException("Validation of horse search failed", List.of("Horse search parameters must be provided"));
+    }
+
+    List<String> validationErrors = new ArrayList<>();
+    validateOptionalSearchText(searchParameters.name(), "Horse search name", MAX_NAME_LENGTH, validationErrors);
+    validateOptionalSearchText(searchParameters.description(), "Horse search description", MAX_DESCRIPTION_LENGTH, validationErrors);
+    validateOptionalSearchText(searchParameters.ownerName(), "Horse search owner name", MAX_OWNER_NAME_LENGTH, validationErrors);
+
+    if (searchParameters.limit() != null && searchParameters.limit() < 1) {
+      validationErrors.add("Horse search limit must be greater than 0");
+    }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse search failed", validationErrors);
+    }
   }
 
   /**
@@ -273,6 +271,56 @@ public class HorseValidator {
           "Validation failed because referenced owner does not exist",
           Collections.singletonList("Owner with ID %d does not exist".formatted(ownerId))
       );
+    }
+  }
+
+  private void validateHorseData(String name, String description, java.time.LocalDate dateOfBirth,
+                                 at.ac.tuwien.sepr.assignment.individual.type.Sex sex,
+                                 List<String> validationErrors) {
+    if (name == null || name.isBlank()) {
+      validationErrors.add("Horse name is required");
+    } else if (name.length() > MAX_NAME_LENGTH) {
+      validationErrors.add("Horse name too long: longer than 255 characters");
+    }
+
+    if (description != null) {
+      if (description.isBlank()) {
+        validationErrors.add("Horse description is given but blank");
+      }
+      if (description.length() > MAX_DESCRIPTION_LENGTH) {
+        validationErrors.add("Horse description too long: longer than 4095 characters");
+      }
+    }
+
+    if (dateOfBirth == null) {
+      validationErrors.add("Horse date of birth is required");
+    }
+    if (sex == null) {
+      validationErrors.add("Horse sex is required");
+    }
+  }
+
+  private void validateImage(MultipartFile image, List<String> validationErrors) {
+    if (image == null || image.isEmpty()) {
+      return;
+    }
+
+    String contentType = image.getContentType();
+    if (contentType == null || contentType.isBlank()) {
+      validationErrors.add("Horse image content type is required");
+      return;
+    }
+    if (contentType.length() > MAX_CONTENT_TYPE_LENGTH) {
+      validationErrors.add("Horse image content type too long: longer than 255 characters");
+    }
+    if (!contentType.startsWith("image/")) {
+      validationErrors.add("Horse image content type must describe an image");
+    }
+  }
+
+  private void validateOptionalSearchText(String value, String fieldName, int maxLength, List<String> validationErrors) {
+    if (value != null && !value.isBlank() && value.length() > maxLength) {
+      validationErrors.add("%s too long: longer than %d characters".formatted(fieldName, maxLength));
     }
   }
 

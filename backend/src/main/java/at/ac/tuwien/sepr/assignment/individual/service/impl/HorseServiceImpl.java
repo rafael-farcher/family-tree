@@ -74,8 +74,9 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
-  public Stream<HorseListDto> search(HorseSearchDto searchParameters) {
+  public Stream<HorseListDto> search(HorseSearchDto searchParameters) throws ValidationException {
     LOG.trace("search({})", searchParameters);
+    validator.validateSearch(searchParameters);
     var horses = dao.search(searchParameters);
     var ownerIds = horses.stream()
         .map(Horse::ownerId)

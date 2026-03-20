@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.assignment.individual.TestBase;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
@@ -104,5 +105,22 @@ public class HorseServiceTest extends TestBase {
     assertThatThrownBy(() -> horseService.getById(999999L))
         .isInstanceOf(NotFoundException.class)
         .hasMessageContaining("999999");
+  }
+
+  /**
+   * Tests that invalid horse search parameters are rejected in the service layer.
+   */
+  @Test
+  public void searchWithNonPositiveLimitThrowsValidation() {
+    assertThatThrownBy(() -> horseService.search(new HorseSearchDto(
+        null,
+        null,
+        null,
+        null,
+        null,
+        0
+    )))
+        .isInstanceOf(ValidationException.class)
+        .hasMessageContaining("horse search");
   }
 }

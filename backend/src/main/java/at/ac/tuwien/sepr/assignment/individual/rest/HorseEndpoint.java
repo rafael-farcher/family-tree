@@ -54,9 +54,10 @@ public class HorseEndpoint {
    *
    * @param searchParameters the parameters to filter the horse search
    * @return a stream of {@link HorseListDto} matching the search criteria
+   * @throws ValidationException if the search parameters are invalid
    */
   @GetMapping
-  public Stream<HorseListDto> searchHorses(HorseSearchDto searchParameters) {
+  public Stream<HorseListDto> searchHorses(HorseSearchDto searchParameters) throws ValidationException {
     LOG.info("GET " + BASE_PATH);
     LOG.debug("request parameters: {}", searchParameters);
     if (isEmptySearch(searchParameters)) {
