@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.rest;
 
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
+import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
@@ -59,6 +60,21 @@ public class ApplicationExceptionHandler {
   public ValidationErrorRestDto handleNotFoundException(NotFoundException e) {
     LOG.warn("Terminating request processing with status 404 due to {}: {}", e.getClass().getSimpleName(), e.getMessage());
     return new ValidationErrorRestDto(e.getMessage(), java.util.List.of());
+  }
+
+  /**
+   * Handles {@link FatalException} by returning a 500 Internal Server Error response.
+   * The full stacktrace is logged exactly once at error level.
+   *
+   * @param e the fatal exception
+   * @return a generic error payload for the client
+   */
+  @ExceptionHandler
+  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+  @ResponseBody
+  public ValidationErrorRestDto handleFatalException(FatalException e) {
+    LOG.error("Terminating request processing with status 500 due to {}: {}", e.getClass().getSimpleName(), e.getMessage(), e);
+    return new ValidationErrorRestDto("An unexpected internal error occurred", java.util.List.of());
   }
 
 }
