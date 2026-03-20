@@ -80,9 +80,7 @@ export class HorseCreateEditComponent implements OnInit {
     if (!this.horse.imageUrl) {
       return null;
     }
-    return this.horse.imageUrl.startsWith('http')
-      ? this.horse.imageUrl
-      : `${environment.backendUrl}${this.horse.imageUrl}`;
+    return new URL(this.horse.imageUrl, environment.backendUrl).toString();
   }
 
 

@@ -16,6 +16,7 @@ public record Horse(
     Long parent1Id,
     Long parent2Id,
     byte[] image,
-    String imageContentType
+    String imageContentType,
+    Long imageVersion
 ) {
 }

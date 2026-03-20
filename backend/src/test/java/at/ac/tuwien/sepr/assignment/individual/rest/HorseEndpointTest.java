@@ -131,7 +131,7 @@ public class HorseEndpointTest extends TestBase {
   @Test
   public void creatingHorseReturnsCreatedHorse() throws Exception {
     MockMultipartHttpServletRequestBuilder request = MockMvcRequestBuilders.multipart("/horses");
-    request.file(new MockMultipartFile("image", new byte[0]));
+    request.file(new MockMultipartFile("image", "test.png", "image/png", new byte[]{1, 2, 3}));
     request.param("name", "Test Horse");
     request.param("description", "Created through the REST integration test.");
     request.param("dateOfBirth", "2021-01-15");
@@ -156,6 +156,7 @@ public class HorseEndpointTest extends TestBase {
     assertThat(horse.owner().id()).isEqualTo(-2L);
     assertThat(horse.parent1()).isNull();
     assertThat(horse.parent2()).isNull();
+    assertThat(horse.imageUrl()).startsWith("/horses/%d/image?v=".formatted(horse.id()));
   }
 
 }

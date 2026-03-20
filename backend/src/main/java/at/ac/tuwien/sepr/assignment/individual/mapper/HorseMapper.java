@@ -141,7 +141,9 @@ public class HorseMapper {
   private String imageUrl(Horse horse) {
     return horse.imageContentType() == null
         ? null
-        : HORSE_IMAGE_PATH_TEMPLATE.formatted(horse.id());
+        : "%s?v=%d".formatted(
+        HORSE_IMAGE_PATH_TEMPLATE.formatted(horse.id()),
+        horse.imageVersion() == null ? horse.id() : horse.imageVersion());
   }
 
 }

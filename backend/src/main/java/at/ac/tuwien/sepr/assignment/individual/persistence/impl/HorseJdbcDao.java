@@ -41,7 +41,7 @@ public class HorseJdbcDao implements HorseDao {
           + " LEFT JOIN owner o ON h.owner_id = o.id";
 
   private static final String SQL_SELECT_BY_ID =
-      "SELECT id, name, description, date_of_birth, sex, owner_id, parent1_id, parent2_id, image_content_type FROM "
+      "SELECT id, name, description, date_of_birth, sex, owner_id, parent1_id, parent2_id, image_content_type, image_version FROM "
           + TABLE_NAME
               + " WHERE ID = :id";
 
@@ -69,7 +69,8 @@ public class HorseJdbcDao implements HorseDao {
        parent1_id,
        parent2_id,
        image,
-       image_content_type
+       image_content_type,
+       image_version
       """
       + """  
           )
@@ -82,7 +83,8 @@ public class HorseJdbcDao implements HorseDao {
           :parent1_id,
           :parent2_id,
           :image,
-          :image_content_type)
+          :image_content_type,
+          :image_version)
           """;
 
   private static final String SQL_PATCH =
@@ -107,7 +109,8 @@ public class HorseJdbcDao implements HorseDao {
           parent1_id = :parent1_id,
           parent2_id = :parent2_id,
           image = :image,
-          image_content_type = :image_content_type
+          image_content_type = :image_content_type,
+          image_version = :image_version
       WHERE id = :id
       """;
 
@@ -121,7 +124,8 @@ public class HorseJdbcDao implements HorseDao {
           parent1_id = :parent1_id,
           parent2_id = :parent2_id,
           image = NULL,
-          image_content_type = NULL
+          image_content_type = NULL,
+          image_version = NULL
       WHERE id = :id
       """;
 
@@ -218,6 +222,7 @@ public class HorseJdbcDao implements HorseDao {
     GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
     byte[] image = null;
     String imageContentType = null;
+    Long imageVersion = null;
 
     if (horse.image() != null && !horse.image().isEmpty()) {
       try {
@@ -226,6 +231,7 @@ public class HorseJdbcDao implements HorseDao {
         throw new FatalException("Could not read uploaded horse image", e);
       }
       imageContentType = horse.image().getContentType();
+      imageVersion = System.currentTimeMillis();
     }
 
     int created = jdbcClient
@@ -239,6 +245,7 @@ public class HorseJdbcDao implements HorseDao {
         .param("parent2_id", horse.parent2Id())
         .param("image", image)
         .param("image_content_type", imageContentType)
+        .param("image_version", imageVersion)
         .update(keyHolder);
 
     if (created != 1) {
@@ -262,7 +269,8 @@ public class HorseJdbcDao implements HorseDao {
         horse.parent1Id(),
         horse.parent2Id(),
         image,
-        imageContentType);
+        imageContentType,
+        imageVersion);
   }
 
   @Override
@@ -332,11 +340,13 @@ public class HorseJdbcDao implements HorseDao {
           .update();
     } else if (horse.image() != null && !horse.image().isEmpty()) {
       byte[] image;
+      long imageVersion;
       try {
         image = horse.image().getBytes();
       } catch (IOException e) {
         throw new FatalException("Could not read uploaded horse image", e);
       }
+      imageVersion = System.currentTimeMillis();
 
       updated = jdbcClient
           .sql(SQL_PATCH_WITH_IMAGE)
@@ -350,6 +360,7 @@ public class HorseJdbcDao implements HorseDao {
           .param("parent2_id", horse.parent2Id())
           .param("image", image)
           .param("image_content_type", horse.image().getContentType())
+          .param("image_version", imageVersion)
           .update();
     } else {
       updated = jdbcClient
@@ -387,7 +398,8 @@ public class HorseJdbcDao implements HorseDao {
         result.getObject("parent1_id", Long.class),
         result.getObject("parent2_id", Long.class),
         result.getBytes("image"),
-        result.getString("image_content_type"));
+        result.getString("image_content_type"),
+        result.getObject("image_version", Long.class));
   }
 
   private Horse mapRowWithoutImage(ResultSet result, int rownum) throws SQLException {
@@ -400,6 +412,7 @@ public class HorseJdbcDao implements HorseDao {
         result.getObject("owner_id", Long.class),
         result.getObject("parent1_id", Long.class),
         result.getObject("parent2_id", Long.class),
+        null,
         null,
         null);
   }
@@ -415,7 +428,8 @@ public class HorseJdbcDao implements HorseDao {
         result.getObject("parent1_id", Long.class),
         result.getObject("parent2_id", Long.class),
         null,
-        result.getString("image_content_type"));
+        result.getString("image_content_type"),
+        result.getObject("image_version", Long.class));
   }
 
   private Horse mapImageRow(ResultSet result, int rownum) throws SQLException {
@@ -429,6 +443,7 @@ public class HorseJdbcDao implements HorseDao {
         null,
         null,
         result.getBytes("image"),
-        result.getString("image_content_type"));
+        result.getString("image_content_type"),
+        null);
   }
 }
