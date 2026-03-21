@@ -52,10 +52,8 @@ export class HorseComponent implements OnInit {
       },
       error: error => {
         console.error('Error fetching horses', error);
-        this.bannerError = 'Could not fetch horses: ' + error.message;
-        const errorMessage = error.status === 0
-          ? 'Is the backend up?'
-          : error.message.message;
+        const errorMessage = this.formatErrorMessage(error);
+        this.bannerError = errorMessage;
         this.notification.error(errorMessage, failureTitle);
       }
     });

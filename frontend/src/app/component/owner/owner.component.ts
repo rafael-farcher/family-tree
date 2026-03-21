@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import {AutocompleteComponent} from "../autocomplete/autocomplete.component";
 import {ConfirmDeleteDialogComponent} from "../confirm-delete-dialog/confirm-delete-dialog.component";
@@ -39,12 +40,29 @@ export class OwnerComponent {
         },
         error: error => {
           console.error('Error fetching owners', error);
-          this.bannerError = 'Could not fetch owners: ' + error.message;
-          const errorMessage = error.status === 0
-            ? 'Is the backend up?'
-            : error.message.message;
+          const errorMessage = this.formatErrorMessage(error);
+          this.bannerError = errorMessage;
           this.notification.error(errorMessage, 'Could Not Fetch Owners');
         }
       });
+  }
+
+  private formatErrorMessage(error: HttpErrorResponse): string {
+    if (error.status === 0) {
+      return 'Is the backend up?';
+    }
+
+    if (typeof error.error?.message === 'string') {
+      const details = Array.isArray(error.error?.errors) && error.error.errors.length > 0
+        ? ` ${error.error.errors.join(' ')}`
+        : '';
+      return `${error.error.message}${details}`;
+    }
+
+    if (typeof error.message === 'string' && error.message.length > 0) {
+      return error.message;
+    }
+
+    return 'An unexpected error occurred.';
   }
 }
