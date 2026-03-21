@@ -69,6 +69,10 @@ public class OwnerServiceImpl implements OwnerService {
   @Override
   public Map<Long, OwnerDto> getAllById(Collection<Long> ids) throws NotFoundException {
     LOG.trace("getAllById({})", ids);
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+
     Map<Long, OwnerDto> owners =
         dao.getAllById(ids).stream()
             .map(mapper::entityToDto)

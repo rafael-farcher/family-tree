@@ -119,6 +119,10 @@ public class OwnerJdbcDao implements OwnerDao {
   @Override
   public Collection<Owner> getAllById(Collection<Long> ids) {
     LOG.trace("getAllById({})", ids);
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+
     return jdbcClient
         .sql(SQL_SELECT_ALL_BY_ID)
         .param("ids", ids)
